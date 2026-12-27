@@ -10,6 +10,7 @@ import static me.aap.utils.ui.UiUtils.toPx;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.Gravity;
@@ -51,8 +52,14 @@ public class OverlayMenuView extends ScrollView implements OverlayMenu {
 				androidx.appcompat.R.attr.popupMenuStyle,
 				R.style.Theme_Utils_Base_PopupMenuStyle);
 		headerColor = ta.getColor(OverlayMenuView_colorPrimarySurface, Color.TRANSPARENT);
-		setBackgroundColor(ta.getColor(OverlayMenuView_android_colorBackground, Color.TRANSPARENT));
+		GradientDrawable bg = new GradientDrawable();
+		bg.setColor(ta.getColor(OverlayMenuView_android_colorBackground, Color.TRANSPARENT));
 		ta.recycle();
+		ta = ctx.obtainStyledAttributes(new int[]{com.google.android.material.R.attr.cornerRadius});
+		bg.setCornerRadius(ta.getDimension(0, 0));
+		ta.recycle();
+		setBackground(bg);
+		setClipToOutline(true);
 	}
 
 	@Override

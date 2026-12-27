@@ -24,6 +24,7 @@ import androidx.core.text.HtmlCompat;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -80,6 +81,10 @@ public class NavBarMediator extends PrefNavBarMediator
 
 		for (String name : names) {
 			switch (name) {
+				case "home":
+					items.add(create(ctx, R.id.home_fragment, R.drawable.dd_home, R.string.dd_home,
+							items.size() < max));
+					continue;
 				case "folders":
 					items.add(
 							create(ctx, R.id.folders_fragment, me.aap.utils.R.drawable.folder, R.string.folders,
@@ -262,7 +267,7 @@ public class NavBarMediator extends PrefNavBarMediator
 			f.setContentProvider(g -> {
 				Context ctx = g.getContext();
 				ScalableTextView v = new ScalableTextView(ctx);
-				String url = "https://github.com/AndreyPavlenko/Fermata";
+				String url = "https://github.com/yalcinuysal3455-arch/Dolphin-Car";
 				String html = ctx.getString(R.string.about_html, VERSION_NAME, VERSION_CODE, url);
 				int pad = UiUtils.toIntPx(ctx, 10);
 				v.setPadding(pad, pad, pad, pad);
@@ -320,6 +325,7 @@ public class NavBarMediator extends PrefNavBarMediator
 		AddonManager amgr = FermataApplication.get().getAddonManager();
 		Set<String> names = newLinkedHashSet(BuildConfig.ADDONS.length + 4);
 		String[] pref = getPreferenceStore(nb).getStringArrayPref(getPref(nb));
+		if ((pref == null) || !Arrays.asList(pref).contains("home")) names.add("home");
 		CollectionUtils.addAll(names, pref);
 		names.add("folders");
 		names.add("favorites");

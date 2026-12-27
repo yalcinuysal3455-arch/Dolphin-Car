@@ -1,7 +1,7 @@
 [versions]
 # App
-appVersionCode = "269"
-appVersionName = "2.0.3"
+appVersionCode = "101"
+appVersionName = "1.01"
 
 # Build tooling
 agp = "9.4.1"
@@ -13,7 +13,7 @@ sdkTarget = "36"
 sdkCompile = "36"
 
 # NDK
-ndkVersion = "29.0.14206865"
+ndkVersion = "28.2.13676358"
 
 # AndroidX
 androidxAnnotation = "1.10.0"

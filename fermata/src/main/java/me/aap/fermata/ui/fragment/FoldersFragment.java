@@ -16,12 +16,19 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+
+import java.util.ArrayList;
 
 import com.google.android.play.core.install.InstallException;
 import com.google.android.play.core.splitinstall.SplitInstallException;
@@ -35,6 +42,9 @@ import me.aap.fermata.media.lib.MediaLib.Item;
 import me.aap.fermata.media.pref.FoldersPrefs;
 import me.aap.fermata.media.service.FermataServiceUiBinder;
 import me.aap.fermata.ui.activity.MainActivityDelegate;
+import me.aap.fermata.ui.dolphin.FolderCards;
+import me.aap.fermata.ui.view.MediaItemListView;
+import me.aap.fermata.ui.view.MediaItemWrapper;
 import me.aap.fermata.vfs.FermataVfsManager;
 import me.aap.utils.app.App;
 import me.aap.utils.async.FutureSupplier;
@@ -54,10 +64,94 @@ import me.aap.utils.vfs.local.LocalFileSystem;
  * @author Andrey Pavlenko
  */
 public class FoldersFragment extends MediaLibFragment {
+	private FrameLayout cardPanel;
+	private boolean editMode;
+
+	private final FolderCards.Callbacks cardCallbacks = new FolderCards.Callbacks() {
+		@Override
+		public void onOpen(Item folder) {
+			editMode = false;
+			if (folder instanceof BrowsableItem) openFolder((BrowsableItem) folder);
+		}
+
+		@Override
+		public void onDelete(int position) {
+			Folders f = getLib().getFolders();
+			f.removeItem(position).main().thenRun(() -> getAdapter().setParent(f));
+		}
+
+		@Override
+		public void onHome() {
+			getMainActivity().showFragment(R.id.home_fragment);
+		}
+
+		@Override
+		public void onAdd() {
+			addFolder();
+		}
+
+		@Override
+		public void onToggleEdit() {
+			editMode = !editMode;
+			updateCardPanel();
+		}
+	};
 
 	@Override
 	protected ListAdapter createAdapter(FermataServiceUiBinder b) {
 		return new FoldersAdapter(getMainActivity(), b.getLib().getFolders());
+	}
+
+	@Nullable
+	@Override
+	public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+													 @Nullable Bundle savedInstanceState) {
+		FrameLayout root = new FrameLayout(requireContext());
+		root.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+				ViewGroup.LayoutParams.MATCH_PARENT));
+		inflater.inflate(R.layout.media_items_list_view, root, true);
+		cardPanel = new FrameLayout(requireContext());
+		cardPanel.setVisibility(View.GONE);
+		root.addView(cardPanel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+				ViewGroup.LayoutParams.MATCH_PARENT));
+		return root;
+	}
+
+	@Override
+	protected MediaItemListView listView(View root) {
+		return root.findViewById(R.id.media_items_list_view);
+	}
+
+	/** Kök klasörde modern kart panelini gösterir; bir klasöre girilince normal listeye döner. */
+	void updateCardPanel() {
+		View v = getView();
+		if ((v == null) || (cardPanel == null)) return;
+		ListAdapter a = getAdapter();
+		if (a == null) return;
+		MediaItemListView list = listView(v);
+
+		if (isRootFolder()) {
+			ArrayList<Item> folders = new ArrayList<>();
+			for (MediaItemWrapper w : a.getList()) {
+				Item it = w.getItem();
+				if (it != null) folders.add(it);
+			}
+			cardPanel.removeAllViews();
+			cardPanel.addView(FolderCards.build(getMainActivity(), folders, editMode, cardCallbacks));
+			cardPanel.setVisibility(View.VISIBLE);
+			if (list != null) list.setVisibility(View.GONE);
+		} else {
+			editMode = false;
+			cardPanel.setVisibility(View.GONE);
+			if (list != null) list.setVisibility(View.VISIBLE);
+		}
+	}
+
+	@Override
+	public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
+		super.onConfigurationChanged(newConfig);
+		// Yatay/dikey geçişte kart boyutları yeni ekran ölçüsüne göre yeniden hesaplansın.
+		getMainActivity().post(this::updateCardPanel);
 	}
 
 	@Override
@@ -282,6 +376,12 @@ public class FoldersFragment extends MediaLibFragment {
 		@Override
 		public FutureSupplier<?> setParent(BrowsableItem parent, boolean userAction) {
 			return super.setParent(parent, userAction).onSuccess(v -> animateAddButton(parent));
+		}
+
+		@Override
+		protected void setChildren(List<? extends Item> children) {
+			super.setChildren(children);
+			getMainActivity().post(FoldersFragment.this::updateCardPanel);
 		}
 
 		public boolean isLongPressDragEnabled() {

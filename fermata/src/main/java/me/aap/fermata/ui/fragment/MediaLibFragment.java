@@ -138,9 +138,19 @@ public abstract class MediaLibFragment extends MainActivityFragment implements M
 		scrollToPosition();
 	}
 
+	/**
+	 * Fragment kökünden gerçek liste görünümünü döndürür. Varsayılan olarak kök görünümün kendisi
+	 * liste görünümüdür; alt sınıflar (ör. FoldersFragment) kök görünümü bir kapsayıcıyla sardığında
+	 * bunu geçersiz kılıp içteki liste görünümünü döndürür.
+	 */
+	protected MediaItemListView listView(View root) {
+		return (MediaItemListView) root;
+	}
+
 	private void cleanUp(MainActivityDelegate a) {
 		Log.d("Cleaning up fragment: ", this);
-		MediaItemListView v = (MediaItemListView) getView();
+		View gv = getView();
+		MediaItemListView v = (gv == null) ? null : listView(gv);
 		PreferenceStore ap = a.getPrefs();
 		FermataServiceUiBinder b = a.getMediaServiceBinder();
 		ap.removeBroadcastListener(this);
@@ -356,7 +366,7 @@ public abstract class MediaLibFragment extends MainActivityFragment implements M
 
 	@NonNull
 	public MediaItemListView getListView() {
-		return (MediaItemListView) requireView();
+		return listView(requireView());
 	}
 
 	public void discardSelection() {
@@ -414,7 +424,8 @@ public abstract class MediaLibFragment extends MainActivityFragment implements M
 		boolean viewChanged = hasGridViewPref(a, prefs);
 
 		if (viewChanged || hasTextIconSizePref(getMainActivity(), prefs)) {
-			MediaItemListView list = (MediaItemListView) getView();
+			View gv = getView();
+			MediaItemListView list = (gv == null) ? null : listView(gv);
 
 			if (list != null) {
 				Context ctx = getContext();
@@ -512,9 +523,11 @@ public abstract class MediaLibFragment extends MainActivityFragment implements M
 
 		boolean play = cmd.isPlay();
 		SearchFolder.search(cmd.getQuery(), ps).main(a.getHandler()).onSuccess(f -> {
-			if (f == null) return;
-			List<PlayableItem> items = f.getItemsFound();
-			if (items.isEmpty()) return;
+			List<PlayableItem> items = (f == null) ? List.of() : f.getItemsFound();
+			if (items.isEmpty()) {
+				a.getAssistant().say(a.getString(R.string.dd_a_not_found, cmd.getQuery()));
+				return;
+			}
 			PlayableItem first = items.get(0);
 			if (play) b.playItem(first);
 			if (items.size() == 1) a.goToItem(first);

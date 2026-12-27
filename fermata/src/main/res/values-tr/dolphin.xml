@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dd_home">Ana ekran</string>
+    <string name="dd_drive">Sürüş</string>
+    <string name="dd_drive_active">Yolculuk bilgisi kaydediliyor</string>
+    <string name="dd_media">Medya</string>
+    <string name="dd_yt_music">YT Müzik</string>
+    <string name="dd_playing">ŞİMDİ ÇALIYOR</string>
+    <string name="dd_last">SON ÇALAN</string>
+    <string name="dd_idle">Çalan bir şey yok</string>
+    <string name="dd_idle_sub">Aşağıdan seç ya da Dolphin\'e sor</string>
+    <string name="dd_ask">Dolphin\'e sor</string>
+    <string name="dd_kmh">km/sa</string>
+    <string name="dd_trip">Yolculuk</string>
+    <string name="dd_duration">Süre</string>
+    <string name="dd_distance">Mesafe</string>
+    <string name="dd_average">Ortalama</string>
+    <string name="dd_altitude">Rakım</string>
+    <string name="dd_reset">Yolculuğu sıfırla</string>
+    <string name="dd_min">%1$d dk</string>
+    <string name="dd_hour_min">%1$d sa %2$d dk</string>
+    <string name="dd_no_gps">GPS sinyali yok</string>
+    <string name="dd_enter_address">Adres gir</string>
+    <string name="dd_use_current">Mevcut konumu kullan</string>
+    <string name="dd_loc_saved">Kaydedildi: %s</string>
+    <string name="dd_my_car">Arabam</string>
+    <string name="dd_no_car">Araç konumu henüz kaydedilmedi</string>
+    <string name="dd_where_car">Arabam Nerede</string>
+    <string name="dd_allow_location">Konum izni için dokun</string>
+    <string name="dd_allow_location_phone">Telefonda konum izni ver</string>
+    <string name="dd_allow_background">Araç için: konuma \"Her zaman izin ver\"</string>
+    <string name="dd_map_offline">Harita için internet gerekiyor</string>
+    <string name="dd_map_nogl">Bu cihaz haritayı desteklemiyor</string>
+    <string name="dd_map_center">Haritayı ortala</string>
+    <string name="dd_to_home">Ev</string>
+    <string name="dd_to_work">İş</string>
+    <string name="dd_fuel">Yakıt</string>
+    <string name="dd_park">Otopark</string>
+    <string name="dd_charge">Şarj</string>
+    <string name="dd_cafe">Kahve</string>
+    <string name="dd_q_fuel">benzin istasyonu</string>
+    <string name="dd_q_park">otopark</string>
+    <string name="dd_q_charge">elektrikli araç şarj istasyonu</string>
+    <string name="dd_q_cafe">kafe</string>
+    <string name="dd_home_address">Ev adresi</string>
+    <string name="dd_work_address">İş adresi</string>
+    <string name="dd_prev">Önceki</string>
+    <string name="dd_next">Sonraki</string>
+    <string name="dd_play_pause">Çal veya duraklat</string>
+    <string name="dd_open_player">Oynatıcıyı aç</string>
+    <string name="dd_a_unknown">Bunu anlayamadım: %1$s</string>
+    <string name="dd_a_no_match">Sesini duyamadım, tekrar dener misin?</string>
+    <string name="dd_a_network">Ses tanıma için internet gerekiyor</string>
+    <string name="dd_a_error">Ses tanıma şu an kullanılamıyor (kod %1$d)</string>
+    <string name="dd_a_permission">Telefonda uygulamaya mikrofon izni ver</string>
+    <string name="dd_a_not_found">Bulamadım: %1$s</string>
+    <string name="dd_a_no_addon">%1$s ayarlardan kapatılmış</string>
+    <string name="dd_a_help">Şunları söyleyebilirsin: Tarkan çal, sonraki şarkı, TRT 1 aç, eve git, en yakın benzinlik, hava nasıl, ne kadar yol gittim</string>
+    <string name="dd_a_time">Saat %1$s</string>
+    <string name="dd_a_speed">Hızın saatte %1$d kilometre</string>
+    <string name="dd_a_trip">%1$s kilometre yol gittin, %2$s sürdü. Ortalama hızın %3$d</string>
+    <string name="dd_a_weather">Hava %1$d derece, %2$s</string>
+    <string name="dd_a_weather_none">Hava durumunu henüz bilmiyorum</string>
+    <string name="dd_a_playing">Çalan: %1$s</string>
+    <string name="dd_a_not_playing">Şu an çalan bir şey yok</string>
+    <string name="dd_a_fav_added">Favorilere ekledim</string>
+    <string name="dd_a_nav">Yol tarifi: %1$s</string>
+    <string name="dd_a_nav_failed">Navigasyon uygulaması bulunamadı</string>
+    <string name="dd_a_address_saved">Kaydettim: %1$s</string>
+    <string name="dd_a_address_none">Adres kayıtlı değil. Ev adresim deyip adresi söyle</string>
+    <string name="dd_a_opening">Açılıyor: %1$s</string>
+    <string-array name="dd_weather">
+        <item>açık</item>
+        <item>bulutlu</item>
+        <item>sisli</item>
+        <item>yağmurlu</item>
+        <item>karlı</item>
+        <item>gök gürültülü</item>
+    </string-array>
+    <string name="dd_listening">Dinliyorum…</string>
+    <string name="dd_theme">Renk teması</string>
+    <string-array name="dd_themes">
+        <item>Okyanus</item>
+        <item>Gün batımı</item>
+        <item>Kuzey ışığı</item>
+        <item>Grafit</item>
+        <item>Lavanta</item>
+        <item>Şafak</item>
+        <item>Zümrüt</item>
+        <item>Gül</item>
+        <item>Buz</item>
+    </string-array>
+    <string name="dd_nav_where">Nereye gidelim?</string>
+    <string name="dd_nav_searching">Rota aranıyor…</string>
+    <string name="dd_nav_route">Rota</string>
+    <string name="dd_nav_eta">Varış</string>
+    <string name="dd_nav_left">Kalan</string>
+    <string name="dd_nav_stop">Rotayı bitir</string>
+    <string name="dd_nav_stopped">Rotayı bitirdim</string>
+    <string name="dd_nav_none">Şu an açık bir rota yok</string>
+    <string name="dd_nav_left_say">%1$s kaldı, yaklaşık %2$s</string>
+    <string name="dd_nav_start">%1$s için yola çıkıyoruz. %2$s, yaklaşık %3$s</string>
+    <string name="dd_nav_arrived">Hedefe ulaştın</string>
+    <string name="dd_nav_in">%1$s sonra, %2$s</string>
+    <string name="dd_nav_meters">%1$d metre</string>
+    <string name="dd_nav_km">%1$s kilometre</string>
+    <string name="dd_nav_not_found">Bu yeri bulamadım, il veya ilçeyle birlikte söyler misin?</string>
+    <string name="dd_nav_no_route">Oraya araçla rota bulamadım</string>
+    <string name="dd_nav_network">Rota için internet gerekiyor</string>
+    <string name="dd_repair">Onarım</string>
+    <string name="dd_rep_sys">— Sistem izinleri —</string>
+    <string name="dd_rep_acc">Erişilebilirlik (ekran yansıtma)</string>
+    <string name="dd_rep_overlay">Diğer uygulamaların üstünde göster</string>
+    <string name="dd_rep_battery">Pil optimizasyonunu yok say</string>
+    <string name="dd_rep_write">Sistem ayarını değiştir (parlaklık)</string>
+    <string name="dd_rep_app">— Uygulama izinleri —</string>
+    <string name="dd_rep_loc">Konum</string>
+    <string name="dd_rep_mic">Mikrofon</string>
+    <string name="dd_rep_notif">Bildirimler</string>
+    <string name="dd_rep_all">Tüm uygulama izinlerini iste</string>
+    <string name="dd_rep_actions">— Onarım —</string>
+    <string name="dd_rep_restart">Uygulamayı yeniden başlat</string>
+    <string name="dd_aa_title">Android Auto kurulumu</string>
+    <string name="dd_aa_intro">Dolphin Car Play Store dışından kurulduysa, Android Auto tam ekran girişini gerçek arabada gizleyebilir. Aşağıdaki adımları bir kez yap, sonra telefonu arabaya bağla ve Dolphin Car\'ı aç.</string>
+    <string name="dd_aa_installed">Android Auto</string>
+    <string name="dd_aa_version">Kurulu · sürüm %1$s</string>
+    <string name="dd_aa_missing">Kurulu değil</string>
+    <string name="dd_aa_source">Kurulum kaynağı</string>
+    <string name="dd_aa_source_play">Play Store</string>
+    <string name="dd_aa_source_file">Play Store dışından (dosyadan)</string>
+    <string name="dd_aa_app">Arabada Dolphin Car</string>
+    <string name="dd_aa_app_dsc">Bilinmeyen kaynaklar açıksa görünmesi beklenir; kapalıysa görünmez.</string>
+    <string name="dd_aa_open">Android Auto ayarları</string>
+    <string name="dd_aa_recheck">Yeniden kontrol et</string>
+    <string name="dd_aa_rechecked">Yeniden denetlendi</string>
+    <string name="dd_aa_steps">Kurulum adımları</string>
+    <string name="dd_aa_s1_t">1. Android Auto ayarlarını aç</string>
+    <string name="dd_aa_s1_d">Yukarıdaki düğmeye bas. Elle: Ayarlar &gt; Bağlı cihazlar &gt; Bağlantı tercihleri &gt; Android Auto.</string>
+    <string name="dd_aa_s2_t">2. Geliştirici modunu aç</string>
+    <string name="dd_aa_s2_d">En alttaki Sürüm satırına 10 kez dokun ve çıkan soruyu onayla.</string>
+    <string name="dd_aa_s3_t">3. Bilinmeyen kaynaklar\'ı aç</string>
+    <string name="dd_aa_s3_d">Sağ üstteki üç nokta &gt; Geliştirici ayarları &gt; en altta Bilinmeyen kaynaklar.</string>
+    <string name="dd_aa_s4_t">4. Dolphin Car\'ı listede işaretle</string>
+    <string name="dd_aa_s4_d">Android Auto ayarları &gt; Başlatıcıyı özelleştir. Tüm Dolphin Car girişlerini işaretle.</string>
+    <string name="dd_aa_s5_t">5. Arabaya yeniden bağlan</string>
+    <string name="dd_aa_s5_d">Kabloyu çıkarıp tak ya da kablosuz bağlantıyı kapatıp aç. Sonra Dolphin Car\'ı aç.</string>
+    <string name="dd_aa_still">Hâlâ görünmüyorsa</string>
+    <string name="dd_aa_still_d">• Telefonu yeniden başlat ve arabaya tekrar bağlan.\n• Android Auto\'yu Play Store\'dan güncelle.\n• Bilinmeyen kaynaklar\'ın açık kaldığına bak — Dolphin Car bu ayarı kendisi okuyamaz.</string>
+    <string name="dd_aa_fs_note">Tam ekran: Google bu girişi gerçek arabada yalnızca Play Store\'dan kurulan uygulamalara açar. Dolphin Car dosyadan kurulduysa bu giriş arabada görünmeyebilir — o zaman her zaman çalışan medya girişini kullan.</string>
+    <string name="dd_aa_restart">Dolphin Car\'ı yeniden başlat</string>
+    <string name="dd_w_title">Hava durumu</string>
+    <string name="dd_w_feels">Hissedilen %1$d°</string>
+    <string name="dd_w_humidity">Nem %1$d%%</string>
+    <string name="dd_w_wind">Rüzgâr %1$d km/sa</string>
+    <string name="dd_w_forecast">Tahmin</string>
+    <string name="dd_w_today">Bugün</string>
+    <string name="dd_w_tomorrow">Yarın</string>
+    <string name="dd_drive_style">Sürüş stilini değiştir</string>
+    <string name="dd_nav_app">Yol tarifi</string>
+    <string-array name="dd_nav_apps">
+        <item>Dolphin haritası</item>
+        <item>Google Haritalar</item>
+    </string-array>
+    <string name="dd_my_folders">Klasörlerim</string>
+    <string name="dd_done">Bitti</string>
+    <string name="dd_add_folder">Klasör ekle</string>
+    <string name="dd_no_folders">Henüz klasör yok. Başlamak için \u201cKlasör ekle\u201de dokun.</string>
+    <string name="dd_car_safe">Araç güvenli alanı</string>
+    <string name="dd_car_safe_sub">Android Auto çubuğu ekranımızı örtmesin diye kenar boşlukları</string>
+    <string name="dd_car_safe_auto">Otomatik</string>
+    <string name="dd_car_safe_auto_sub">Çubuğun yerini ekrandan tahmin eder; gerekirse aşağıdan elle ayarla</string>
+    <string name="dd_car_safe_top">Üst boşluk (dp)</string>
+    <string name="dd_car_safe_bottom">Alt boşluk (dp)</string>
+    <string name="dd_car_safe_left">Sol boşluk (dp)</string>
+    <string name="dd_car_safe_right">Sağ boşluk (dp)</string>
+    <string name="dd_now_playing">Çalıyor</string>
+    <string name="dd_up_next">Sıradaki</string>
+    <string name="dd_shuffle">Karışık</string>
+    <string name="dd_repeat">Tekrar</string>
+</resources>

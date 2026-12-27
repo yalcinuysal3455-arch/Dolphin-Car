@@ -51,16 +51,9 @@ public class VideoInfoView extends ConstraintLayout
 
 	@Override
 	public void setVisibility(int visibility) {
-		if (visibility == VISIBLE) {
-			getActivity().onSuccess(a -> {
-				MediaEngine eng = a.getMediaServiceBinder().getCurrentEngine();
-				if (eng == null) return;
-				PlayableItem i = eng.getSource();
-				if ((i instanceof StreamItem) && !(eng instanceof StreamEngine)) onPlayableChanged(i, i);
-			});
-		}
-
-		super.setVisibility(visibility);
+		// Dolphin: videonun üstündeki bilgi barı hiç görünmesin — başlık/bilgi alt kontrol
+		// panelinde zaten var. Bu yüzden istenen görünürlük ne olursa olsun daima gizli tutulur.
+		super.setVisibility(GONE);
 	}
 
 	@Override

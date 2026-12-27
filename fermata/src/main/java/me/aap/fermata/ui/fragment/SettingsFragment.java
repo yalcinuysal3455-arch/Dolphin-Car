@@ -302,6 +302,19 @@ public class SettingsFragment extends MainActivityFragment
 		PreferenceSet sub1;
 		PreferenceSet sub2;
 
+		if (BuildConfig.AUTO) {
+			set.addButton(o -> {
+				o.title = R.string.dd_aa_title;
+				o.onClick = () -> me.aap.fermata.ui.dolphin.AndroidAutoSetup.open(a);
+			});
+		}
+
+		// İzinler/Onarım ekranı üst seviyede dursun: kolay bulunsun (her madde ✓ + ilgili ayara gider).
+		set.addButton(o -> {
+			o.title = R.string.dd_repair;
+			o.onClick = () -> me.aap.fermata.ui.dolphin.Repair.open(a);
+		});
+
 		sub1 = set.subSet(o -> o.title = R.string.interface_prefs);
 
 		if (BuildConfig.AUTO && a.isCarActivityNotMirror()) {
@@ -321,6 +334,22 @@ public class SettingsFragment extends MainActivityFragment
 			o.store = mediaPrefs;
 			o.pref = BrowsableItemPrefs.SHOW_TRACK_ICONS;
 			o.title = R.string.show_track_icons;
+		});
+		sub1.addListPref(o -> {
+			o.store = a.getPrefs();
+			o.pref = MainActivityPrefs.DOLPHIN_THEME;
+			o.title = R.string.dd_theme;
+			o.subtitle = me.aap.fermata.R.string.string_format;
+			o.formatSubtitle = true;
+			o.stringValues = a.getResources().getStringArray(R.array.dd_themes);
+		});
+		sub1.addListPref(o -> {
+			o.store = a.getPrefs();
+			o.pref = MainActivityPrefs.DOLPHIN_NAVIGATION;
+			o.title = R.string.dd_nav_app;
+			o.subtitle = me.aap.fermata.R.string.string_format;
+			o.formatSubtitle = true;
+			o.stringValues = a.getResources().getStringArray(R.array.dd_nav_apps);
 		});
 		sub1.addListPref(o -> {
 			o.store = a.getPrefs();
@@ -715,7 +744,46 @@ public class SettingsFragment extends MainActivityFragment
 					MainActivityPrefs.USE_DPAD_CURSOR, MainActivityPrefs.NAV_BAR_POS_AA,
 					MainActivityPrefs.NAV_BAR_SIZE_AA, MainActivityPrefs.TOOL_BAR_SIZE_AA,
 					MainActivityPrefs.CONTROL_PANEL_SIZE_AA, MainActivityPrefs.TEXT_ICON_SIZE_AA);
+			addCarSafeArea(a, ps);
 		}
+	}
+
+	/** Araç güvenli-alan (AA sistem çubuğu için kenar boşlukları) ayarları. */
+	private void addCarSafeArea(MainActivityDelegate a, PreferenceSet ps) {
+		PreferenceSet set = ps.subSet(o -> {
+			o.title = R.string.dd_car_safe;
+			o.subtitle = R.string.dd_car_safe_sub;
+		});
+		set.addBooleanPref(o -> {
+			o.store = a.getPrefs();
+			o.pref = MainActivityPrefs.CAR_SAFE_AUTO;
+			o.title = R.string.dd_car_safe_auto;
+			o.subtitle = R.string.dd_car_safe_auto_sub;
+		});
+		set.addIntPref(o -> {
+			o.store = a.getPrefs();
+			o.pref = MainActivityPrefs.CAR_SAFE_TOP;
+			o.title = R.string.dd_car_safe_top;
+			o.seekMax = 200;
+		});
+		set.addIntPref(o -> {
+			o.store = a.getPrefs();
+			o.pref = MainActivityPrefs.CAR_SAFE_BOTTOM;
+			o.title = R.string.dd_car_safe_bottom;
+			o.seekMax = 200;
+		});
+		set.addIntPref(o -> {
+			o.store = a.getPrefs();
+			o.pref = MainActivityPrefs.CAR_SAFE_LEFT;
+			o.title = R.string.dd_car_safe_left;
+			o.seekMax = 200;
+		});
+		set.addIntPref(o -> {
+			o.store = a.getPrefs();
+			o.pref = MainActivityPrefs.CAR_SAFE_RIGHT;
+			o.title = R.string.dd_car_safe_right;
+			o.seekMax = 200;
+		});
 	}
 
 	private void addInterface(MainActivityDelegate a, PreferenceSet ps, Pref<IntSupplier> theme,
@@ -732,7 +800,7 @@ public class SettingsFragment extends MainActivityFragment
 			o.formatSubtitle = true;
 			o.values = new int[]{R.string.theme_dark, R.string.theme_light, R.string.theme_system,
 					R.string.theme_black, R.string.theme_star_wars, R.string.theme_purple,
-					R.string.theme_classic};
+					R.string.theme_classic, R.string.theme_dolphin};
 		});
 		ps.addBooleanPref(o -> {
 			o.store = a.getPrefs();

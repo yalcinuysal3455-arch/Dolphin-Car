@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="home_fragment" type="id" />
+    <item name="drive_fragment" type="id" />
+    <item name="player_fragment" type="id" />
+    <string name="dd_home">Home screen</string>
+    <string name="dd_drive">Drive</string>
+    <string name="dd_drive_active">Trip info is being recorded</string>
+    <string name="dd_media">Media</string>
+    <string name="dd_yt_music">YT Music</string>
+    <string name="dd_playing">NOW PLAYING</string>
+    <string name="dd_last">LAST PLAYED</string>
+    <string name="dd_idle">Nothing is playing</string>
+    <string name="dd_idle_sub">Pick something below or ask Dolphin</string>
+    <string name="dd_ask">Ask Dolphin</string>
+    <string name="dd_kmh">km/h</string>
+    <string name="dd_trip">Trip</string>
+    <string name="dd_duration">Time</string>
+    <string name="dd_distance">Distance</string>
+    <string name="dd_average">Average</string>
+    <string name="dd_altitude">Altitude</string>
+    <string name="dd_reset">Reset trip</string>
+    <string name="dd_min">%1$d min</string>
+    <string name="dd_hour_min">%1$d h %2$d min</string>
+    <string name="dd_no_gps">No GPS signal</string>
+    <string name="dd_enter_address">Enter address</string>
+    <string name="dd_use_current">Use current location</string>
+    <string name="dd_loc_saved">Saved: %s</string>
+    <string name="dd_my_car">My car</string>
+    <string name="dd_no_car">The car location is not saved yet</string>
+    <string name="dd_where_car">Where\'s my car</string>
+    <string name="dd_allow_location">Tap to allow location</string>
+    <string name="dd_allow_location_phone">Allow location on the phone</string>
+    <string name="dd_allow_background">For the car: allow location all the time</string>
+    <string name="dd_map_offline">The map needs internet</string>
+    <string name="dd_map_nogl">The map is not supported on this device</string>
+    <string name="dd_map_center">Center the map</string>
+    <string name="dd_to_home">Home</string>
+    <string name="dd_to_work">Work</string>
+    <string name="dd_fuel">Fuel</string>
+    <string name="dd_park">Parking</string>
+    <string name="dd_charge">Charging</string>
+    <string name="dd_cafe">Break</string>
+    <string name="dd_q_fuel">gas station</string>
+    <string name="dd_q_park">parking</string>
+    <string name="dd_q_charge">ev charging station</string>
+    <string name="dd_q_cafe">cafe</string>
+    <string name="dd_home_address">Home address</string>
+    <string name="dd_work_address">Work address</string>
+    <string name="dd_prev">Previous</string>
+    <string name="dd_next">Next</string>
+    <string name="dd_play_pause">Play or pause</string>
+    <string name="dd_open_player">Open the player</string>
+    <string name="dd_a_unknown">Sorry, I did not understand: %1$s</string>
+    <string name="dd_a_no_match">I could not hear you, please try again</string>
+    <string name="dd_a_network">Speech recognition needs internet</string>
+    <string name="dd_a_error">Speech recognition is not available (code %1$d)</string>
+    <string name="dd_a_permission">Allow the microphone for the app on the phone</string>
+    <string name="dd_a_not_found">Not found: %1$s</string>
+    <string name="dd_a_no_addon">%1$s is turned off in the settings</string>
+    <string name="dd_a_help">You can say: play a song, next, open TRT 1, take me home, nearest gas station, how is the weather, how far have I driven</string>
+    <string name="dd_a_time">It is %1$s</string>
+    <string name="dd_a_speed">Your speed is %1$d kilometers per hour</string>
+    <string name="dd_a_trip">You have driven %1$s kilometers, %2$s. The average speed is %3$d</string>
+    <string name="dd_a_weather">%1$d degrees, %2$s</string>
+    <string name="dd_a_weather_none">I do not know the weather yet</string>
+    <string name="dd_a_playing">Playing: %1$s</string>
+    <string name="dd_a_not_playing">Nothing is playing now</string>
+    <string name="dd_a_fav_added">Added to favorites</string>
+    <string name="dd_a_nav">Navigating to %1$s</string>
+    <string name="dd_a_nav_failed">No navigation app found</string>
+    <string name="dd_a_address_saved">Saved: %1$s</string>
+    <string name="dd_a_address_none">The address is not set. Say: my home address is, and the address</string>
+    <string name="dd_a_opening">Opening %1$s</string>
+    <string-array name="dd_weather">
+        <item>clear</item>
+        <item>cloudy</item>
+        <item>foggy</item>
+        <item>rainy</item>
+        <item>snowy</item>
+        <item>thunderstorm</item>
+    </string-array>
+    <string name="dd_listening">Listening…</string>
+    <string name="dd_theme">Colors</string>
+    <string-array name="dd_themes">
+        <item>Ocean</item>
+        <item>Sunset</item>
+        <item>Northern lights</item>
+        <item>Graphite</item>
+        <item>Lavender</item>
+        <item>Sunrise</item>
+        <item>Emerald</item>
+        <item>Rose</item>
+        <item>Ice</item>
+    </string-array>
+    <string name="dd_nav_where">Where to?</string>
+    <string name="dd_nav_searching">Looking for a route…</string>
+    <string name="dd_nav_route">Route</string>
+    <string name="dd_nav_eta">Arrival</string>
+    <string name="dd_nav_left">Left</string>
+    <string name="dd_nav_stop">End the route</string>
+    <string name="dd_nav_stopped">The route is finished</string>
+    <string name="dd_nav_none">There is no active route</string>
+    <string name="dd_nav_left_say">%1$s left, about %2$s</string>
+    <string name="dd_nav_start">Going to %1$s. %2$s, about %3$s</string>
+    <string name="dd_nav_arrived">You have arrived</string>
+    <string name="dd_nav_in">In %1$s, %2$s</string>
+    <string name="dd_nav_meters">%1$d meters</string>
+    <string name="dd_nav_km">%1$s kilometers</string>
+    <string name="dd_nav_not_found">I couldn\'t find this place, please add the city</string>
+    <string name="dd_nav_no_route">No route by car</string>
+    <string name="dd_nav_network">The route needs internet</string>
+    <string name="dd_repair">Repair</string>
+    <string name="dd_rep_sys">— System access —</string>
+    <string name="dd_rep_acc">Accessibility (screen mirroring)</string>
+    <string name="dd_rep_overlay">Display over other apps</string>
+    <string name="dd_rep_battery">Ignore battery optimization</string>
+    <string name="dd_rep_write">Modify system settings (brightness)</string>
+    <string name="dd_rep_app">— App permissions —</string>
+    <string name="dd_rep_loc">Location</string>
+    <string name="dd_rep_mic">Microphone</string>
+    <string name="dd_rep_notif">Notifications</string>
+    <string name="dd_rep_all">Request all app permissions</string>
+    <string name="dd_rep_actions">— Repair —</string>
+    <string name="dd_rep_restart">Restart the app</string>
+    <string name="dd_aa_title">Android Auto setup</string>
+    <string name="dd_aa_intro">If Dolphin Car was installed from outside the Play Store, Android Auto may hide the full-screen entry in a real car. Do the steps below once, then connect the phone to the car and open Dolphin Car.</string>
+    <string name="dd_aa_installed">Android Auto</string>
+    <string name="dd_aa_version">Installed · version %1$s</string>
+    <string name="dd_aa_missing">Not installed</string>
+    <string name="dd_aa_source">Install source</string>
+    <string name="dd_aa_source_play">Play Store</string>
+    <string name="dd_aa_source_file">Outside Play Store (file)</string>
+    <string name="dd_aa_app">Dolphin Car in the car</string>
+    <string name="dd_aa_app_dsc">If Unknown sources is on, it should appear; if off, it will not.</string>
+    <string name="dd_aa_open">Android Auto settings</string>
+    <string name="dd_aa_recheck">Re-check</string>
+    <string name="dd_aa_rechecked">Re-checked</string>
+    <string name="dd_aa_steps">Setup steps</string>
+    <string name="dd_aa_s1_t">1. Open Android Auto settings</string>
+    <string name="dd_aa_s1_d">Tap the button above. By hand: Settings &gt; Connected devices &gt; Connection preferences &gt; Android Auto.</string>
+    <string name="dd_aa_s2_t">2. Turn on developer mode</string>
+    <string name="dd_aa_s2_d">Tap the Version item at the very bottom 10 times and confirm.</string>
+    <string name="dd_aa_s3_t">3. Turn on Unknown sources</string>
+    <string name="dd_aa_s3_d">Top-right three dots &gt; Developer settings &gt; Unknown sources (at the bottom).</string>
+    <string name="dd_aa_s4_t">4. Tick Dolphin Car in the list</string>
+    <string name="dd_aa_s4_d">Android Auto settings &gt; Customize launcher. Tick every Dolphin Car entry.</string>
+    <string name="dd_aa_s5_t">5. Reconnect to the car</string>
+    <string name="dd_aa_s5_d">Unplug and plug the cable, or turn wireless off and on. Then open Dolphin Car.</string>
+    <string name="dd_aa_still">Still not showing?</string>
+    <string name="dd_aa_still_d">• Restart the phone and reconnect to the car.\n• Update Android Auto from the Play Store.\n• Make sure Unknown sources stayed on — Dolphin Car cannot read this setting itself.</string>
+    <string name="dd_aa_fs_note">Full screen: Google opens this entry in a real car only to apps installed from the Play Store. If Dolphin Car was installed from a file, that entry may not appear in the car — then use the media entry, which always works.</string>
+    <string name="dd_aa_restart">Restart Dolphin Car</string>
+    <string name="dd_w_title">Weather</string>
+    <string name="dd_w_feels">Feels like %1$d°</string>
+    <string name="dd_w_humidity">Humidity %1$d%%</string>
+    <string name="dd_w_wind">Wind %1$d km/h</string>
+    <string name="dd_w_forecast">Forecast</string>
+    <string name="dd_w_today">Today</string>
+    <string name="dd_w_tomorrow">Tomorrow</string>
+    <string name="dd_drive_style">Change driving style</string>
+    <string name="dd_nav_app">Navigation</string>
+    <string-array name="dd_nav_apps">
+        <item>Dolphin map</item>
+        <item>Google Maps</item>
+    </string-array>
+    <string name="dd_my_folders">My folders</string>
+    <string name="dd_done">Done</string>
+    <string name="dd_add_folder">Add folder</string>
+    <string name="dd_no_folders">No folders yet. Tap \u201cAdd folder\u201d to begin.</string>
+    <string name="dd_car_safe">Car safe area</string>
+    <string name="dd_car_safe_sub">Margins so the Android Auto bar does not cover our screen</string>
+    <string name="dd_car_safe_auto">Automatic</string>
+    <string name="dd_car_safe_auto_sub">Guess the bar position from the screen; adjust manually below if needed</string>
+    <string name="dd_car_safe_top">Top margin (dp)</string>
+    <string name="dd_car_safe_bottom">Bottom margin (dp)</string>
+    <string name="dd_car_safe_left">Left margin (dp)</string>
+    <string name="dd_car_safe_right">Right margin (dp)</string>
+    <string name="dd_now_playing">Now playing</string>
+    <string name="dd_up_next">Up next</string>
+    <string name="dd_shuffle">Shuffle</string>
+    <string name="dd_repeat">Repeat</string>
+</resources>

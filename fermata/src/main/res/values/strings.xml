@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name_mobile_release" translatable="false">Fermata</string>
-    <string name="app_name_auto_release" translatable="false">Fermata Auto</string>
+    <string name="app_name_auto_release" translatable="false">Dolphin Car</string>
     <string name="app_name_mobile_debug" translatable="false">Debug Fermata</string>
     <string name="app_name_auto_debug" translatable="false">Debug Fermata Auto</string>
-    <string name="mirror_service_name_release" translatable="false">Fermata Mirror</string>
+    <string name="mirror_service_name_release" translatable="false">Ekran Yansıt</string>
     <string name="mirror_service_name_debug" translatable="false">Debug Fermata Mirror</string>
-    <string name="mirror_fs_service_name_release" translatable="false">FS Fermata Mirror</string>
+    <string name="mirror_fs_service_name_release" translatable="false">Dolphin Car</string>
     <string name="mirror_fs_service_name_debug" translatable="false">Debug FS Fermata Mirror</string>
     <string name="media_service_name_mobile_release" translatable="false">@string/app_name_mobile_release</string>
-    <string name="media_service_name_auto_release" translatable="false">Fermata Media Service</string>
+    <string name="media_service_name_auto_release" translatable="false">Dolphin Car</string>
     <string name="media_service_name_mobile_debug" translatable="false">@string/app_name_mobile_debug</string>
     <string name="media_service_name_auto_debug" translatable="false">Debug Fermata Media Service</string>
     <string name="engine_mp_name" translatable="false">MediaPlayer</string>
@@ -55,6 +55,7 @@
     <string name="theme_star_wars">Star Wars</string>
     <string name="theme_purple">Purple</string>
     <string name="theme_classic">Classic</string>
+    <string name="theme_dolphin" translatable="false">Dolphin</string>
 
     <string name="nav_bar_pos">Navigation bar position</string>
     <string name="nav_bar_pos_sub">Current position: %1$s</string>
@@ -378,12 +379,13 @@
     <string name="media_projection_action_text">Start now</string>
 
     <string name="about">About</string>
-    <string name="about_html"><![CDATA[<H1 align="center">Fermata Media Player</H1>
-        <p>Fermata Media Player is a free, open source audio and video player with a simple and
-        intuitive interface.</p>
-        <p><b>Author:</b> Andrey Pavlenko</p>
-        <p><b>Version:</b> %1$s (%2$d)</p>
-        <p><b>Home page:</b> <a href="%3$s">%3$s</a></p>
+    <string name="about_html"><![CDATA[<H1 align="center">Dolphin Car Player</H1>
+        <p>Dolphin Car Player is a modern media player and driving assistant for Android Auto,
+        with its own home screen, themes, 3D navigation and voice assistant.</p>
+        <p><b>Author:</b> Yalçın Uysal</p>
+        <p><b>Version:</b> %1$s</p>
+        <p><b>Download page:</b> <a href="%3$s">%3$s</a></p>
+        <p><small>Based on the open-source Fermata Media Player (GPL-3.0) by Andrey Pavlenko.</small></p>
         ]]></string>
 
     <string name="err_failed_to_play">Failed to play %s</string>

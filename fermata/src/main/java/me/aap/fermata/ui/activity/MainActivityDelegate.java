@@ -37,6 +37,7 @@ import android.Manifest;
 import android.Manifest.permission;
 import android.app.Activity;
 import android.app.PendingIntent;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -52,12 +53,14 @@ import android.os.Bundle;
 import android.os.OperationCanceledException;
 import android.provider.Settings;
 import android.speech.RecognitionListener;
+import android.speech.RecognitionService;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.support.v4.media.session.PlaybackStateCompat;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.DisplayMetrics;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -87,6 +90,7 @@ import java.util.List;
 import java.util.Locale;
 
 import me.aap.fermata.FermataApplication;
+import me.aap.fermata.BuildConfig;
 import me.aap.fermata.R;
 import me.aap.fermata.action.Action;
 import me.aap.fermata.action.Key;
@@ -111,6 +115,12 @@ import me.aap.fermata.media.pref.PlaybackControlPrefs;
 import me.aap.fermata.media.service.FermataServiceUiBinder;
 import me.aap.fermata.media.service.MediaSessionCallback;
 import me.aap.fermata.media.service.MediaSessionCallbackAssistant;
+import me.aap.fermata.drive.DriveTracker;
+import me.aap.fermata.ui.dolphin.BrowseTheme;
+import me.aap.fermata.ui.dolphin.DriveFragment;
+import me.aap.fermata.ui.dolphin.HomeFragment;
+import me.aap.fermata.ui.dolphin.PlayerFragment;
+import me.aap.fermata.ui.dolphin.ImmersiveFragment;
 import me.aap.fermata.ui.fragment.AudioEffectsFragment;
 import me.aap.fermata.ui.fragment.FavoritesFragment;
 import me.aap.fermata.ui.fragment.FoldersFragment;
@@ -164,12 +174,17 @@ public class MainActivityDelegate extends ActivityDelegate
 	private ControlPanelView controlPanel;
 	private FloatingButton floatingButton;
 	private ContentLoadingProgressBar progressBar;
+	private android.view.View navOverlay;
+	private android.view.View navPeek;
+	private final Runnable collapseNav = this::collapseNavBar;
 	private FutureSupplier<?> contentLoading;
 	private boolean barsHidden;
 	private boolean videoMode;
 	private int brightness = 255;
 	private SpeechListener speechListener;
-	private VoiceCommandHandler voiceCommandHandler;
+	private Assistant assistant;
+	private boolean immersive;
+	private boolean resumeAfterSpeech;
 
 	public MainActivityDelegate(AppActivity activity, FermataServiceUiBinder binder) {
 		super(activity);
@@ -292,6 +307,12 @@ public class MainActivityDelegate extends ActivityDelegate
 			if (a.handleIntent(this, intent)) return completed(true);
 		}
 
+		if (BuildConfig.DEBUG && intent.hasExtra("dolphin_say")) {
+			getAssistant().prepare();
+			getAssistant().handle(List.of(intent.getStringExtra("dolphin_say")));
+			return completed(true);
+		}
+
 		Uri u = intent.getData();
 
 		if (u != null) {
@@ -333,29 +354,17 @@ public class MainActivityDelegate extends ActivityDelegate
 			return;
 		}
 
+		showFragment(R.id.home_fragment);
 		String showAddon = getPrefs().getShowAddonOnStartPref();
 		if (showAddon != null) {
 			FermataAddon addon = AddonManager.get().getAddon(showAddon);
 
 			if (addon instanceof FermataFragmentAddon) {
 				showFragment(((FermataFragmentAddon) addon).getFragmentId());
-				checkUpdates();
-				return;
 			}
 		}
 
-		FutureSupplier<Boolean> f = goToCurrent().onCompletion((ok, fail1) -> {
-			if ((fail1 != null) && !isCancellation(fail1)) {
-				Log.e(fail1, "Last played track not found");
-			}
-			if ((ok == null) || !ok) showFragment(R.id.folders_fragment);
-			checkUpdates();
-		});
-
-		if (!f.isDone() || f.isFailed() || !Boolean.TRUE.equals(f.peek())) {
-			showFragment(R.id.folders_fragment);
-			setContentLoading(f);
-		}
+		checkUpdates();
 	}
 
 	private void checkUpdates() {
@@ -389,8 +398,11 @@ public class MainActivityDelegate extends ActivityDelegate
 	public void onActivityResume() {
 		super.onActivityResume();
 		checkMirroringMode(true);
-		if (AUTO && getAppActivity().isCarActivity())
+		if (AUTO && getAppActivity().isCarActivity()) {
 			getMediaServiceBinder().getMediaSessionCallback().onCarScreenShown();
+			// Record the trip while the app is running in the car
+			DriveTracker.get().acquire(this);
+		}
 		for (FermataAddon addon : AddonManager.get().getAddons()) {
 			if (addon instanceof FermataActivityAddon)
 				((FermataActivityAddon) addon).onActivityResume(this);
@@ -413,6 +425,8 @@ public class MainActivityDelegate extends ActivityDelegate
 		getMediaServiceBinder().getMediaSessionCallback().removeAssistant(this);
 		getPrefs().removeBroadcastListener(this);
 		if (speechListener != null) speechListener.destroy();
+		if (assistant != null) assistant.destroy();
+		DriveTracker.get().release(this);
 
 		for (FermataAddon addon : AddonManager.get().getAddons()) {
 			if (addon instanceof FermataActivityAddon)
@@ -476,6 +490,7 @@ public class MainActivityDelegate extends ActivityDelegate
 			case MainActivityPrefs.THEME_STAR_WARS -> R.style.AppTheme_BlackStarWars;
 			case MainActivityPrefs.THEME_PURPLE -> R.style.AppTheme_Purple;
 			case MainActivityPrefs.THEME_CLASSIC -> R.style.AppTheme_Classic;
+			case MainActivityPrefs.THEME_DOLPHIN -> R.style.AppTheme_Dolphin;
 			default -> R.style.AppTheme_Dark;
 		};
 		ctx.setTheme(theme);
@@ -592,6 +607,7 @@ public class MainActivityDelegate extends ActivityDelegate
 			ToolBarView tb = getToolBar();
 			if (tb.getMediator() != ToolBarView.Mediator.Invisible.instance) tb.setVisibility(visibility);
 			getNavBar().setVisibility(visibility);
+			updateImmersive();
 		});
 	}
 
@@ -694,7 +710,7 @@ public class MainActivityDelegate extends ActivityDelegate
 
 	public void backToNavFragment() {
 		int id = getActiveNavItemId();
-		showFragment((id == ID_NULL) ? R.id.folders_fragment : id);
+		showFragment((id == ID_NULL) ? R.id.home_fragment : id);
 	}
 
 	@Override
@@ -707,11 +723,145 @@ public class MainActivityDelegate extends ActivityDelegate
 	public ActivityFragment showFragment(int id, Object input) {
 		BodyLayout b = getBody();
 		if (b.isVideoMode()) b.setMode(BodyLayout.Mode.BOTH);
-		return super.showFragment(id, input);
+		ActivityFragment f = super.showFragment(id, input);
+		updateNavOverlay();
+		updateImmersive();
+		return f;
+	}
+
+	/** Her ekranda solda-ortada şeffaf Geri + Ana Menü düğmeleri; ana ekranda gizli. */
+	private void addNavOverlay(FermataActivity a) {
+		Context ctx = a.getContext();
+		ConstraintLayout root = a.findViewById(R.id.main_activity);
+		if (root == null) return;
+		float d = ctx.getResources().getDisplayMetrics().density;
+		android.widget.LinearLayout bar = new android.widget.LinearLayout(ctx);
+		bar.setId(View.generateViewId());
+		bar.setOrientation(android.widget.LinearLayout.VERTICAL);
+		int p = Math.round(5 * d);
+		bar.setPadding(p, p, p, p);
+		android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+		bg.setColor(0x33000000);
+		bg.setCornerRadius(28 * d);
+		bg.setStroke(Math.max(1, Math.round(d)), 0x2238BDF8);
+		bar.setBackground(bg);
+		bar.setElevation(4 * d);
+		bar.addView(navButton(ctx, R.drawable.dd_back, this::onBackPressed, false));
+		bar.addView(navButton(ctx, R.drawable.dd_home, () -> showFragment(R.id.home_fragment), true));
+		bar.setVisibility(View.GONE);
+		ConstraintLayout.LayoutParams lp =
+				new ConstraintLayout.LayoutParams(ConstraintLayout.LayoutParams.WRAP_CONTENT,
+						ConstraintLayout.LayoutParams.WRAP_CONTENT);
+		lp.startToStart = R.id.main_activity;
+		lp.topToTop = R.id.main_activity;
+		lp.bottomToBottom = R.id.main_activity;
+		lp.setMarginStart(Math.round(8 * d));
+		root.addView(bar, lp);
+		navOverlay = bar;
+
+		// Küçük tutamak: ekranda sürekli bar durmasın; buna dokununca Geri/Ana bar açılır.
+		android.widget.FrameLayout peek = new android.widget.FrameLayout(ctx);
+		int peekPad = Math.round(10 * d);
+		peek.setPadding(peekPad, peekPad, peekPad, peekPad);
+		android.view.View pill = new android.view.View(ctx);
+		android.graphics.drawable.GradientDrawable pg = new android.graphics.drawable.GradientDrawable();
+		pg.setColor(0x4DF2F6FF);
+		pg.setCornerRadius(3 * d);
+		pill.setBackground(pg);
+		android.widget.FrameLayout.LayoutParams pillLp = new android.widget.FrameLayout.LayoutParams(
+				Math.round(5 * d), Math.round(42 * d));
+		peek.addView(pill, pillLp);
+		peek.setElevation(4 * d);
+		peek.setFocusable(true);
+		peek.setOnClickListener(v -> expandNav());
+		peek.setVisibility(View.GONE);
+		ConstraintLayout.LayoutParams plp =
+				new ConstraintLayout.LayoutParams(ConstraintLayout.LayoutParams.WRAP_CONTENT,
+						ConstraintLayout.LayoutParams.WRAP_CONTENT);
+		plp.startToStart = R.id.main_activity;
+		plp.topToTop = R.id.main_activity;
+		plp.bottomToBottom = R.id.main_activity;
+		root.addView(peek, plp);
+		navPeek = peek;
+	}
+
+	private void expandNav() {
+		if (navOverlay == null) return;
+		if (navPeek != null) navPeek.setVisibility(View.GONE);
+		navOverlay.setVisibility(View.VISIBLE);
+		navOverlay.removeCallbacks(collapseNav);
+		navOverlay.postDelayed(collapseNav, 4500);
+	}
+
+	private void collapseNavBar() {
+		if (navOverlay == null) return;
+		navOverlay.setVisibility(View.GONE);
+		int id = getActiveFragmentId();
+		boolean screen = (id != R.id.home_fragment) && (id != R.id.drive_fragment)
+				&& (id != R.id.settings_fragment);
+		if (navPeek != null) navPeek.setVisibility(screen ? View.VISIBLE : View.GONE);
+	}
+
+	private android.widget.ImageView navButton(Context ctx, int icon, Runnable click, boolean gap) {
+		float d = ctx.getResources().getDisplayMetrics().density;
+		androidx.appcompat.widget.AppCompatImageView i = new androidx.appcompat.widget.AppCompatImageView(ctx);
+		i.setImageResource(icon);
+		i.setImageTintList(android.content.res.ColorStateList.valueOf(0xCCF2F6FF));
+		int pad = Math.round(11 * d);
+		i.setPadding(pad, pad, pad, pad);
+		i.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+		android.graphics.drawable.GradientDrawable mask = new android.graphics.drawable.GradientDrawable();
+		mask.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+		mask.setColor(0xFFFFFFFF);
+		i.setBackground(new android.graphics.drawable.RippleDrawable(
+				android.content.res.ColorStateList.valueOf(0x5538BDF8), null, mask));
+		i.setFocusable(true);
+		i.setOnClickListener(v -> click.run());
+		int s = Math.round(46 * d);
+		android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(s, s);
+		if (gap) lp.topMargin = Math.round(6 * d);
+		i.setLayoutParams(lp);
+		return i;
+	}
+
+	private void updateNavOverlay() {
+		if (navOverlay == null) return;
+		int id = getActiveFragmentId();
+		boolean screen = (id != R.id.home_fragment) && (id != R.id.drive_fragment)
+				&& (id != R.id.settings_fragment);
+		navOverlay.removeCallbacks(collapseNav);
+		navOverlay.setVisibility(View.GONE);
+		if (navPeek != null) navPeek.setVisibility(screen ? View.VISIBLE : View.GONE);
+	}
+
+	/** Hides all the controls while a screen that needs the whole area is shown. */
+	public void updateImmersive() {
+		ControlPanelView cp = getControlPanel();
+		if ((cp == null) || (getNavBar() == null) || (getFloatingButton() == null)) return;
+		boolean im = !isVideoMode() && (getActiveFragment() instanceof ImmersiveFragment);
+		if (!im && !immersive) return;
+		immersive = im;
+		cp.setImmersive(im);
+		if (isVideoMode()) return;
+		getNavBar().setVisibility((im || isBarsHidden()) ? GONE : VISIBLE);
+		getFloatingButton().setVisibility(im ? GONE : VISIBLE);
+	}
+
+	@Override
+	protected boolean exitOnBackPressed() {
+		if (getActiveFragmentId() == R.id.home_fragment) return !isCarActivityNotMirror();
+		showFragment(R.id.home_fragment);
+		return false;
 	}
 
 	protected ActivityFragment createFragment(int id) {
-		if (id == R.id.folders_fragment) {
+		if (id == R.id.home_fragment) {
+			return new HomeFragment();
+		} else if (id == R.id.drive_fragment) {
+			return new DriveFragment();
+		} else if (id == R.id.player_fragment) {
+			return new PlayerFragment();
+		} else if (id == R.id.folders_fragment) {
 			return new FoldersFragment();
 		} else if (id == R.id.favorites_fragment) {
 			return new FavoritesFragment();
@@ -801,11 +951,6 @@ public class MainActivityDelegate extends ActivityDelegate
 	}
 
 	@Override
-	protected boolean exitOnBackPressed() {
-		return !isCarActivityNotMirror();
-	}
-
-	@Override
 	public OverlayMenu createMenu(View anchor) {
 		return findViewById(R.id.context_menu);
 	}
@@ -824,17 +969,35 @@ public class MainActivityDelegate extends ActivityDelegate
 			voiceSearch(getCurrentFocus());
 	}
 
+	@NonNull
+	public Assistant getAssistant() {
+		if (assistant == null) assistant = new Assistant(this);
+		return assistant;
+	}
+
+	/** The voice command has changed the playback: don't resume what was playing before. */
+	boolean keepPausedAfterSpeech() {
+		if ((speechListener == null) || (speechListener.playbackState == null)) return false;
+		speechListener.playbackState = null;
+		return true;
+	}
+
+	/** Listens again. What was playing before the first question is resumed after the second one. */
+	void listenAgain() {
+		resumeAfterSpeech = keepPausedAfterSpeech();
+		getAssistant().afterSpeech(() -> postDelayed(() -> voiceSearch(null), 200));
+	}
+
 	private void voiceSearch(View focus) {
-		startSpeechRecognizer().onSuccess(q -> {
+		getAssistant().prepare();
+		startSpeechRecognizer().onFailure(getAssistant()::onError).onSuccess(q -> {
 			if (focus instanceof EditText) {
 				((EditText) focus).setText(q.get(0));
 				focus.requestFocus();
 			} else if (getAppActivity().isInputActive()) {
 				getAppActivity().setTextInput(q.get(0));
 			} else {
-				VoiceCommandHandler h = voiceCommandHandler;
-				if (h == null) h = voiceCommandHandler = new VoiceCommandHandler(this);
-				h.handle(q);
+				getAssistant().handle(q);
 			}
 		});
 	}
@@ -990,6 +1153,7 @@ public class MainActivityDelegate extends ActivityDelegate
 
 	private void init() {
 		FermataActivity a = getAppActivity();
+		BrowseTheme.applyOverlay(this);
 		a.setContentView(getLayout());
 		toolBar = a.findViewById(R.id.tool_bar);
 		progressBar = a.findViewById(R.id.content_loading_progress);
@@ -999,17 +1163,61 @@ public class MainActivityDelegate extends ActivityDelegate
 		floatingButton = a.findViewById(R.id.floating_button);
 		floatingButton.setScale(getPrefs().getTextIconSizePref(this));
 		controlPanel.bind(getMediaServiceBinder());
+		addNavOverlay(a);
+		BrowseTheme.styleChrome(this);
 
-		if (VERSION.SDK_INT >= VERSION_CODES.VANILLA_ICE_CREAM && !a.isCarActivity()) {
-			ViewCompat.setOnApplyWindowInsetsListener(toolBar, (v, insets) -> {
-				var bars = insets.getInsets(
-						WindowInsetsCompat.Type.systemBars()
-				);
-				a.findViewById(R.id.main_activity).setPadding(bars.left, bars.top, bars.right,
-						bars.bottom);
-				return WindowInsetsCompat.CONSUMED;
-			});
+		// Dolphin: içerik, sistem çubuklarının (ve çentik/araç kılavuz çubuğunun) altına girmesin.
+		// Taban yalnızca telefon + API35'te yapıyordu; Android Auto'da (araçta) da gerekiyor, yoksa
+		// AA'nın üst/yan çubuğu tüm ekranlarda içeriğin üstüne biniyor.
+		View insetRoot = a.findViewById(R.id.main_activity);
+		if (insetRoot != null) {
+			if (a.isCarActivity()) {
+				// Araçta (eski AA SDK / CarActivity) WindowInsets DAİMA 0 geliyor (logcat ile
+				// doğrulandı): AA'nın sistem çubuğu projeksiyon yüzeyinin ÜZERİNE biniyor ve
+				// uygulamaya hiç bildirilmiyor. Bu yüzden inset dinlemek işe yaramaz; yönüne göre
+				// sabit (dp) bir güvenli-kenar boşluğu bırakıyoruz ki butonlar çubuğun altında
+				// kalmasın. Yatayda AA çubuğu altta, dikeyde üstte.
+				applyCarSafeArea(a, insetRoot);
+			} else if (VERSION.SDK_INT >= VERSION_CODES.VANILLA_ICE_CREAM) {
+				// Telefon (API35+): gerçek sistem çubuğu inset'leri gelir, onları kullan.
+				ViewCompat.setOnApplyWindowInsetsListener(insetRoot, (v, insets) -> {
+					var bars = insets.getInsets(
+							WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+					v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+					return WindowInsetsCompat.CONSUMED;
+				});
+				ViewCompat.requestApplyInsets(insetRoot);
+			}
 		}
+	}
+
+	/**
+	 * Araçta AA sistem çubuğu için güvenli-kenar boşluğu uygular. AA çubuğunun yerini uygulamaya
+	 * bildirmediği (inset=0) için otomatik tahmin + kullanıcı ayarı birlikte kullanılır:
+	 * CAR_SAFE_AUTO açıkken ekran dpi'sine göre taban tahmin edilir (yüksek dpi geniş ekran => çubuk
+	 * altta; düşük dpi dar/dikey profil => sol ray + üst), elle (dp) değerler bu tabana eklenir.
+	 */
+	private void applyCarSafeArea(FermataActivity a, View insetRoot) {
+		var res = a.getContext().getResources();
+		var dm = res.getDisplayMetrics();
+		float d = dm.density;
+		var prefs = getPrefs();
+		int top = 0, bottom = 0, left = 0, right = 0;
+		if (prefs.getBooleanPref(MainActivityPrefs.CAR_SAFE_AUTO)) {
+			if (dm.densityDpi >= 200) {
+				bottom = Math.round(76 * d); // geniş/yatay profil: AA çubuğu altta (+ etiket payı)
+			} else {
+				left = Math.round(100 * d); // dar/dikey profil: AA sol rayda
+				top = Math.round(52 * d);   // + üstte durum/geri-ana düğmeleri
+			}
+		}
+		top += Math.round(prefs.getIntPref(MainActivityPrefs.CAR_SAFE_TOP) * d);
+		bottom += Math.round(prefs.getIntPref(MainActivityPrefs.CAR_SAFE_BOTTOM) * d);
+		left += Math.round(prefs.getIntPref(MainActivityPrefs.CAR_SAFE_LEFT) * d);
+		right += Math.round(prefs.getIntPref(MainActivityPrefs.CAR_SAFE_RIGHT) * d);
+		Log.i("DOLPHIN-CAR dpi=", dm.densityDpi, " d=", d, " pad L/T/R/B=", left, "/", top, "/",
+				right, "/", bottom);
+		insetRoot.setPadding(left, top, right, bottom);
 	}
 
 	@LayoutRes
@@ -1039,6 +1247,10 @@ public class MainActivityDelegate extends ActivityDelegate
 		if (VERSION.SDK_INT >= VERSION_CODES.UPSIDE_DOWN_CAKE) {
 			perms.add(permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK);
 		}
+		// Can't be requested in the car
+		perms.add(permission.RECORD_AUDIO);
+		perms.add(permission.ACCESS_COARSE_LOCATION);
+		perms.add(permission.ACCESS_FINE_LOCATION);
 		return perms.toArray(new String[0]);
 	}
 
@@ -1078,7 +1290,10 @@ public class MainActivityDelegate extends ActivityDelegate
 				getPrefs().applyBooleanPref(VOICE_CONTROl_FB, false);
 			});
 		} else if (prefs.contains(VOICE_CONTROL_SUBST)) {
-			if (voiceCommandHandler != null) voiceCommandHandler.updateWordSubst();
+			if (assistant != null) assistant.updateWordSubst();
+		} else if (prefs.contains(MainActivityPrefs.DOLPHIN_THEME)) {
+			BrowseTheme.applyOverlay(this);
+			BrowseTheme.styleChrome(this);
 		} else if (prefs.contains(CLOCK_POS)) {
 			getBody().getVideoView().setClockPos(getPrefs().getClockPosPref());
 		} else if (prefs.contains(LOCALE)) {
@@ -1207,7 +1422,8 @@ public class MainActivityDelegate extends ActivityDelegate
 	private final class SpeechListener implements RecognitionListener {
 		private final Promise<List<String>> promise;
 		private final boolean textInput;
-		private final SpeechRecognizer recognizer;
+		private SpeechRecognizer recognizer;
+		private Intent intent;
 		private final MaterialTextView text;
 		private PlaybackStateCompat playbackState;
 
@@ -1230,9 +1446,29 @@ public class MainActivityDelegate extends ActivityDelegate
 					playbackState = null;
 				}
 			} else {
-				playbackState = null;
+				playbackState = resumeAfterSpeech ? cb.getPlaybackState() : null;
 			}
+			resumeAfterSpeech = false;
+			intent = i;
 			recognizer.startListening(i);
+		}
+
+		/** The default recognizer may be missing or not support the language: try the Google's one. */
+		private boolean retry(int error) {
+			Intent i = intent;
+			intent = null;
+			if ((i == null) || ((error != SpeechRecognizer.ERROR_CLIENT) && (error < 10))) return false;
+			for (var r : getContext().getPackageManager()
+					.queryIntentServices(new Intent(RecognitionService.SERVICE_INTERFACE), 0)) {
+				if (!r.serviceInfo.packageName.startsWith("com.google.android.")) continue;
+				recognizer.destroy();
+				recognizer = SpeechRecognizer.createSpeechRecognizer(getContext(),
+						new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name));
+				recognizer.setRecognitionListener(this);
+				recognizer.startListening(i);
+				return true;
+			}
+			return false;
 		}
 
 		void destroy() {
@@ -1240,7 +1476,7 @@ public class MainActivityDelegate extends ActivityDelegate
 			PlaybackStateCompat state = cb.getPlaybackState();
 			if ((playbackState != null) && (state.getState() == PlaybackStateCompat.STATE_PAUSED)) {
 				if ((state == playbackState) || (state.getPosition() != playbackState.getPosition())) {
-					cb.onPlay();
+					getAssistant().afterSpeech(cb::onPlay);
 				}
 			}
 			playbackState = null;
@@ -1254,7 +1490,7 @@ public class MainActivityDelegate extends ActivityDelegate
 			getContextMenu().show(b -> {
 				Context ctx = getContext();
 				DisplayMetrics dm = getResources().getDisplayMetrics();
-				int size = Math.min(dm.heightPixels, dm.widthPixels) / 3;
+				int size = Math.min(dm.heightPixels, dm.widthPixels) / 2;
 				LinearLayoutCompat layout = new LinearLayoutCompat(ctx);
 				layout.setOrientation(LinearLayoutCompat.VERTICAL);
 				AppCompatImageView img = new AppCompatImageView(ctx);
@@ -1262,9 +1498,15 @@ public class MainActivityDelegate extends ActivityDelegate
 						.obtainStyledAttributes(new int[]{com.google.android.material.R.attr.colorOnSecondary});
 				int imgColor = ta.getColor(0, 0);
 				ta.recycle();
-				img.setMinimumWidth(size);
-				img.setMinimumHeight(size);
-				img.setImageResource(R.drawable.record_voice);
+				LinearLayoutCompat.LayoutParams ilp =
+						new LinearLayoutCompat.LayoutParams(size / 3, size / 3);
+				ilp.gravity = Gravity.CENTER;
+				ilp.setMargins(0, size / 12, 0, size / 16);
+				img.setLayoutParams(ilp);
+				img.setImageResource(R.drawable.dd_mic);
+				text.setTextSize(TypedValue.COMPLEX_UNIT_PX, size / 13f);
+				text.setPadding(size / 16, 0, size / 16, size / 12);
+				if (text.length() == 0) text.setText(R.string.dd_listening);
 				img.setImageTintList(ColorStateList.valueOf(imgColor));
 				text.setMaxLines(5);
 				text.setGravity(Gravity.CENTER);
@@ -1314,14 +1556,13 @@ public class MainActivityDelegate extends ActivityDelegate
 
 		@Override
 		public void onError(int error) {
-			String msg = "Speech recognition failed with error code " + error;
-			Log.e(msg);
-			promise.completeExceptionally(new IOException(msg));
+			Log.e("Speech recognition failed with error code " + error);
+			if (retry(error)) return;
+			boolean shown = isMenuActive();
+			promise.completeExceptionally(new Assistant.SpeechException(error));
 			hideActiveMenu();
-
-			if (error == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
-				showAlert(getContext(), R.string.err_no_audio_record_perm);
-			}
+			// Resume the playback if the menu has not been shown
+			if (!shown && (speechListener == this)) destroy();
 		}
 
 		@Override

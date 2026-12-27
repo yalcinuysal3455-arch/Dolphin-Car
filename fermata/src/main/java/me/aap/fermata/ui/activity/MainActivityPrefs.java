@@ -31,12 +31,28 @@ public interface MainActivityPrefs
 	int THEME_STAR_WARS = 4;
 	int THEME_PURPLE = 5;
 	int THEME_CLASSIC = 6;
+	int THEME_DOLPHIN = 7;
 	int CLOCK_POS_NONE = 0;
 	int CLOCK_POS_LEFT = 1;
 	int CLOCK_POS_RIGHT = 2;
 	int CLOCK_POS_CENTER = 3;
 
-	Pref<IntSupplier> THEME_MAIN = Pref.i("THEME_MAIN", THEME_CLASSIC);
+	/** Colors of the home and driving screens */
+	Pref<IntSupplier> DOLPHIN_THEME = Pref.i("DOLPHIN_THEME", 0);
+	/** 0 - the driving screen, 1 - the installed navigation app */
+	Pref<IntSupplier> DOLPHIN_NAVIGATION = Pref.i("DOLPHIN_NAVIGATION", 0);
+	/** Driving screen style: 0 - 3D map, 1 - analog gauge (no map, music waves) */
+	Pref<IntSupplier> DOLPHIN_DRIVE_STYLE = Pref.i("DOLPHIN_DRIVE_STYLE", 0);
+	// Araç (Android Auto) güvenli-alan kenar boşlukları: AA sistem çubuğu projeksiyon yüzeyinin
+	// üzerine biniyor ve inset bildirmiyor, bu yüzden kenar boşluklarını kendimiz bırakıyoruz.
+	// CAR_SAFE_AUTO açıkken ekran dpi'sine göre (yatay=alt / dikey-ray=sol+üst) taban değer tahmin
+	// edilir; elle değerler (dp) bu tabana EKLENİR (otomatik kapalıysa doğrudan kullanılır).
+	Pref<BooleanSupplier> CAR_SAFE_AUTO = Pref.b("CAR_SAFE_AUTO", true);
+	Pref<IntSupplier> CAR_SAFE_TOP = Pref.i("CAR_SAFE_TOP", 0);
+	Pref<IntSupplier> CAR_SAFE_BOTTOM = Pref.i("CAR_SAFE_BOTTOM", 0);
+	Pref<IntSupplier> CAR_SAFE_LEFT = Pref.i("CAR_SAFE_LEFT", 0);
+	Pref<IntSupplier> CAR_SAFE_RIGHT = Pref.i("CAR_SAFE_RIGHT", 0);
+	Pref<IntSupplier> THEME_MAIN = Pref.i("THEME_MAIN", THEME_DOLPHIN);
 	Pref<BooleanSupplier> HIDE_BARS = Pref.b("HIDE_BARS", false);
 	Pref<BooleanSupplier> FULLSCREEN = Pref.b("FULLSCREEN", false);
 	Pref<BooleanSupplier> SHOW_PG_UP_DOWN = Pref.b("SHOW_PG_UP_DOWN", true);
@@ -52,14 +68,14 @@ public interface MainActivityPrefs
 	Pref<DoubleSupplier> P_SPLIT_PERCENT_SUB = Pref.f("P_SPLIT_PERCENT_SUB", 0.5f);
 	Pref<DoubleSupplier> L_SPLIT_PERCENT_SUB = Pref.f("L_SPLIT_PERCENT_SUB", 0.5f);
 	Pref<Supplier<String>> SHOW_ADDON_ON_START = Pref.s("SHOW_ADDON_ON_START", (String) null);
-	Pref<BooleanSupplier> CHECK_UPDATES = Pref.b("CHECK_UPDATES", true);
+	Pref<BooleanSupplier> CHECK_UPDATES = Pref.b("CHECK_UPDATES", false);
 	Pref<LongSupplier> CHECK_UPDATES_STAMP = Pref.l("CHECK_UPDATES_STAMP", 0);
 	Pref<BooleanSupplier> SYS_BARS_ON_VIDEO_TOUCH = Pref.b("SYS_BARS_ON_VIDEO_TOUCH", false);
 	Pref<BooleanSupplier> LANDSCAPE_VIDEO = Pref.b("LANDSCAPE_VIDEO", false);
 	Pref<BooleanSupplier> CHANGE_BRIGHTNESS = Pref.b("CHANGE_BRIGHTNESS", false);
 	Pref<IntSupplier> BRIGHTNESS = Pref.i("BRIGHTNESS", 255);
 	Pref<BooleanSupplier> VOICE_CONTROl_ENABLED = Pref.b("VOICE_CONTROl_ENABLED", false);
-	Pref<BooleanSupplier> VOICE_CONTROl_FB = Pref.b("VOICE_CONTROl_FB", false);
+	Pref<BooleanSupplier> VOICE_CONTROl_FB = Pref.b("VOICE_CONTROl_FB", true);
 	Pref<Supplier<String>> VOICE_CONTROL_SUBST = Pref.s("VOICE_CONTROL_SUBST", "");
 	Pref<Supplier<String>> VOICE_CONTROL_LANG =
 			Pref.s("VOICE_CONTROL_LANG", () -> Locale.getDefault().toLanguageTag());
@@ -67,7 +83,7 @@ public interface MainActivityPrefs
 	Pref<IntSupplier> LOCALE =
 			Pref.i("LOCALE", () -> Lang.get(Locale.getDefault().getLanguage()).ordinal());
 
-	Pref<IntSupplier> THEME_AA = Pref.i("THEME_AA", THEME_DARK);
+	Pref<IntSupplier> THEME_AA = Pref.i("THEME_AA", THEME_DOLPHIN);
 	Pref<BooleanSupplier> HIDE_BARS_AA = AUTO ? Pref.b("HIDE_BARS_AA", false) : null;
 	Pref<BooleanSupplier> FULLSCREEN_AA = AUTO ? Pref.b("FULLSCREEN_AA", false) : null;
 	Pref<BooleanSupplier> SHOW_PG_UP_DOWN_AA = AUTO ? Pref.b("SHOW_PG_UP_DOWN_AA", true) : null;

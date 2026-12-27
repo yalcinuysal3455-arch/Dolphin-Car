@@ -32,6 +32,11 @@ project(':utils').projectDir = file('depends/utils')
 file('modules').eachDir {
     def name = ':' + it.name
     if ((':gdrive' == name) && !gradle.ext.enableGoogleServices) return
+    // Whisper needs NDK 29 + CMake 4.1.2; build it only with -PWHISPER
+    if ((':whisper' == name) && !gradle.startParameter.projectProperties.containsKey('WHISPER')) return
+    // Skip modules for quick UI builds: -PSKIP=vlc,mlkit
+    def skip = gradle.startParameter.projectProperties.get('SKIP')
+    if ((skip != null) && skip.split(',').contains(it.name)) return
     gradle.ext.modules.add(name)
     include name
     project(name).projectDir = it

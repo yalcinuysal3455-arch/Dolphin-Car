@@ -239,12 +239,14 @@ public class VideoView extends FrameLayout
 			if (sv == null) return;
 			var h = sv.getHolder();
 			var c = h.lockCanvas();
-			try {
-				c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-			} catch (Exception err) {
-				Log.e(err);
-			} finally {
-				h.unlockCanvasAndPost(c);
+			if (c != null) {
+				try {
+					c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+				} catch (Exception err) {
+					Log.e(err);
+				} finally {
+					h.unlockCanvasAndPost(c);
+				}
 			}
 
 			h.removeCallback(this);
@@ -260,6 +262,7 @@ public class VideoView extends FrameLayout
 			if (sv == null) return;
 			var h = sv.getHolder();
 			var c = h.lockCanvas();
+			if (c == null) return;
 			try {
 				c.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
 			} catch (Exception err) {
@@ -276,6 +279,7 @@ public class VideoView extends FrameLayout
 			if (sv == null) return;
 			var h = sv.getHolder();
 			var c = h.lockCanvas();
+			if (c == null) return;
 			var cs = c.save();
 			try {
 				subDrawer.clr(c);

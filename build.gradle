@@ -141,6 +141,8 @@ subprojects {
 
 gradle.projectsEvaluated {
     def addons = new ArrayList<HashMap>(ext.addons)
+    // Subtitles generation requires the whisper module
+    if (!gradle.ext.modules.contains(':whisper')) addons.removeIf { it['name'] == 'subgen' }
     gradle.ext.modules.forEach {
         def p = project(it)
         if (p.ext.has('addons')) {

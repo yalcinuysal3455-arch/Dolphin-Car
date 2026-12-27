@@ -73,7 +73,12 @@ public class AddonManager extends BasicEventBroadcaster<AddonManager.Listener>
 	public synchronized FutureSupplier<FermataAddon> getOrInstallAddon(String moduleOrClassName) {
 		var a = getAddon(moduleOrClassName);
 		if (a != null) return completed(a);
-		var info = FermataAddon.findAddonInfo(moduleOrClassName);
+		AddonInfo info;
+		try {
+			info = FermataAddon.findAddonInfo(moduleOrClassName);
+		} catch (RuntimeException ex) {
+			return failed(ex); // The addon is not included in this build
+		}
 		var prefs = FermataApplication.get().getPreferenceStore();
 		if (!prefs.getBooleanPref(info.enabledPref)) prefs.applyBooleanPref(info.enabledPref, true);
 		install(info);

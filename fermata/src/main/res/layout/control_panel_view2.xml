@@ -31,7 +31,8 @@
         android:gravity="center"
         android:nextFocusLeft="@id/control_menu_button"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/control_prev"
+        app:layout_constraintEnd_toStartOf="@id/now_playing"
+        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/barrier">
 
@@ -57,6 +58,17 @@
             android:padding="4dp" />
     </LinearLayout>
 
+    <me.aap.fermata.ui.view.NowPlayingView
+        android:id="@+id/now_playing"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/control_prev"
+        app:layout_constraintHorizontal_weight="2.5"
+        app:layout_constraintStart_toEndOf="@id/show_hide_bars"
+        app:layout_constraintTop_toBottomOf="@id/barrier" />
+
     <me.aap.utils.ui.view.ImageButton
         android:id="@+id/control_prev"
         style="?attr/appControlPanelStyle"
@@ -71,7 +83,8 @@
         android:scaleType="fitCenter"
         android:src="@drawable/prev"
         app:layout_constraintEnd_toStartOf="@id/control_rw"
-        app:layout_constraintStart_toEndOf="@id/show_hide_bars"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toEndOf="@id/now_playing"
         app:layout_constraintTop_toBottomOf="@id/barrier" />
 
     <me.aap.utils.ui.view.ImageButton
@@ -88,6 +101,7 @@
         android:scaleType="fitCenter"
         android:src="@drawable/rw"
         app:layout_constraintEnd_toStartOf="@id/control_play_pause"
+        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@id/control_prev"
         app:layout_constraintTop_toBottomOf="@id/barrier" />
 
@@ -105,6 +119,7 @@
         android:scaleType="fitCenter"
         android:src="@drawable/play_pause"
         app:layout_constraintEnd_toStartOf="@id/control_ff"
+        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@id/control_rw"
         app:layout_constraintTop_toBottomOf="@id/barrier" />
 
@@ -122,6 +137,7 @@
         android:scaleType="fitCenter"
         android:src="@drawable/ff"
         app:layout_constraintEnd_toStartOf="@id/control_next"
+        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@id/control_play_pause"
         app:layout_constraintTop_toBottomOf="@id/barrier" />
 
@@ -139,6 +155,7 @@
         android:scaleType="fitCenter"
         android:src="@drawable/next"
         app:layout_constraintEnd_toStartOf="@id/control_menu_button"
+        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@id/control_ff"
         app:layout_constraintTop_toBottomOf="@id/barrier" />
 
@@ -152,6 +169,7 @@
         android:nextFocusRight="@id/show_hide_bars"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toEndOf="@id/control_next"
         app:layout_constraintTop_toBottomOf="@id/barrier">
 

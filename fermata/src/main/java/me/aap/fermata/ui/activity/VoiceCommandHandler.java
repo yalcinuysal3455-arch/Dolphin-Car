@@ -239,7 +239,7 @@ class VoiceCommandHandler {
 		return false;
 	}
 
-	private void searchInFragment(@IdRes int id, VoiceCommand cmd, int attempt) {
+	void searchInFragment(@IdRes int id, VoiceCommand cmd, int attempt) {
 		if (attempt == 100) {
 			Log.e("Failed to perform search in fragment ", id);
 			return;
@@ -263,7 +263,7 @@ class VoiceCommandHandler {
 		}
 	}
 
-	private void playFavorites(int attempt) {
+	void playFavorites(int attempt) {
 		if (attempt == 100) {
 			Log.e("Failed to play favorites");
 			return;
@@ -286,6 +286,11 @@ class VoiceCommandHandler {
 		} catch (IOException ignore) {
 		}
 		this.subst = subst.isEmpty() ? Collections.emptyMap() : subst;
+	}
+
+	String substitute(String cmd) {
+		init();
+		return subst(cmd);
 	}
 
 	private String subst(String cmd) {

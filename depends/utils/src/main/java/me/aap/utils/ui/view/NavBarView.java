@@ -355,10 +355,12 @@ public class NavBarView extends LinearLayoutCompat implements ActivityListener {
 
 		default void initButton(NavButtonView b, Drawable icon, CharSequence text) {
 			LinearLayoutCompat.LayoutParams lp = new LinearLayoutCompat.LayoutParams(MATCH_PARENT, MATCH_PARENT, 1.0f);
+			int m = me.aap.utils.ui.UiUtils.toIntPx(b.getContext(), 3);
+			lp.setMargins(m, m, m, m);
 			b.setLayoutParams(lp);
 			b.setIcon(icon);
 			b.setText(text);
-			b.setBackgroundResource(R.drawable.focusable_shape_transparent);
+			b.setBackgroundResource(R.drawable.nav_button_bg);
 		}
 	}
 }

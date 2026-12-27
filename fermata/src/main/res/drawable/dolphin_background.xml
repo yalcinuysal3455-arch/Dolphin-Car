@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gözat ekranlarının arka planı: ana ekranın okyanus hissine yakın derin gradyan + cyan ışık -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#101C34"
+                android:centerColor="#0A1326"
+                android:endColor="#05080F"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.72"
+                android:centerY="0.26"
+                android:gradientRadius="640dp"
+                android:startColor="#2838BDF8"
+                android:endColor="#0038BDF8"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

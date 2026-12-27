@@ -41,7 +41,7 @@ public class PreferenceViewAdapter extends RecyclerView.Adapter<PreferenceViewAd
 		int padding = (int) UiUtils.toPx(ctx, 5);
 		v.setLayoutParams(lp);
 		lp.setMargins(margin, margin, margin, margin);
-		v.setPadding(padding, padding, padding, padding);
+		v.setPadding(3 * padding, padding, 3 * padding, padding);
 		v.setFocusable(true);
 		v.setBackgroundResource(R.drawable.box_secondary);
 		return new PrefViewHolder(v);

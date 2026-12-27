@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="AppTheme.Dolphin">
+
+        <item name="android:colorBackground">#0A0F1C</item>
+        <item name="android:windowBackground">@drawable/dolphin_background</item>
+        <item name="appBodyBackground">@drawable/dolphin_background</item>
+        <item name="android:editTextColor">#F2F6FF</item>
+
+        <!-- Status bar-->
+        <item name="colorPrimaryDark">#0A0F1C</item>
+
+        <!-- Tool/Nav bars -->
+        <item name="colorPrimary">#0F1627</item>
+        <item name="colorOnPrimary">#E3EBFA</item>
+        <item name="android:textColorPrimary">#F2F6FF</item>
+
+        <!-- List/Media items -->
+        <item name="colorSecondary">#172036</item>
+        <item name="colorOnSecondary">#5CC8FF</item>
+        <item name="android:textColorSecondary">#F2F6FF</item>
+        <item name="boxStrokeColor">#24304B</item>
+
+        <!-- Active media item -->
+        <item name="alpha">1</item>
+        <item name="colorSecondaryVariant">#12466B</item>
+        <item name="android:textColorTertiary">#FFFFFF</item>
+
+        <!-- Popup menu -->
+        <item name="colorSurface">#1B2540</item>
+        <item name="colorOnSurface">#5CC8FF</item>
+        <item name="colorPrimarySurface">#24304B</item>
+        <item name="colorOnPrimarySurface">#E3EBFA</item>
+
+        <item name="colorAccent">#38BDF8</item>
+        <item name="rippleColor">#5538BDF8</item>
+
+        <item name="android:textColorHint">#93A1BD</item>
+
+        <item name="colorControlNormal">#7C8BA9</item>
+        <item name="colorControlActivated">#38BDF8</item>
+
+        <item name="cornerRadius">14dp</item>
+        <item name="bottomNavigationStyle">@style/AppTheme.Dolphin.NavBarStyle</item>
+        <item name="appSeekBarStyle">@style/AppTheme.Dolphin.SeekBarStyle</item>
+    </style>
+
+    <style name="AppTheme.Dolphin.NavBarStyle" parent="AppTheme.NavBarStyle">
+        <item name="tint">?attr/colorAccent</item>
+    </style>
+
+    <style name="AppTheme.Dolphin.SeekBarStyle" parent="AppTheme.SeekBarStyle">
+        <item name="android:thumbTint">?attr/colorAccent</item>
+        <item name="android:progressTint">?attr/colorAccent</item>
+        <item name="android:secondaryProgressTint">#7C8BA9</item>
+    </style>
+
+</resources>

@@ -493,14 +493,28 @@ public class MirrorDisplay {
 
 	private void setMirroringMode(FermataApplication app, int mode) {
 		app.setMirroringMode(mode);
-		var intent = new Intent(app, MainActivity.class);
-		intent.setAction(MainActivityDelegate.INTENT_ACTION_FINISH);
-		intent.setFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TOP);
-		app.startActivity(intent);
 
-		intent = new Intent(app, LauncherActivity.class);
+		if (mode == 0) {
+			// Yansıtma kapanıyor: ana ekranı ve uygulama ızgarasını kapat
+			var intent = new Intent(app, MainActivity.class);
+			intent.setAction(MainActivityDelegate.INTENT_ACTION_FINISH);
+			intent.setFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TOP);
+			app.startActivity(intent);
+			intent = new Intent(app, LauncherActivity.class);
+			intent.setFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK);
+			intent.setAction(MainActivityDelegate.INTENT_ACTION_FINISH);
+			app.startActivity(intent);
+			return;
+		}
+
+		// Dolphin: yansıtma açılınca uygulama ızgarası (LauncherActivity) yerine doğrudan
+		// kendi ana ekranımıza (MainActivity) git. Diğer uygulamalara (Chrome, YouTube...)
+		// aynadaki "Ev" düğmesiyle ulaşılır.
+		var intent = new Intent(Intent.ACTION_MAIN);
+		intent.addCategory(Intent.CATEGORY_LAUNCHER);
+		intent.setClassName(app.getPackageName(), MainActivity.class.getName());
 		intent.setFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK);
-		if (mode == 0) intent.setAction(MainActivityDelegate.INTENT_ACTION_FINISH);
+		intent.putExtra(LauncherActivity.INTENT_EXTRA_MODE, mode);
 		app.startActivity(intent);
 	}
 

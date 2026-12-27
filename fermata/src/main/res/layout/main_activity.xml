@@ -21,7 +21,7 @@
         android:id="@+id/body_layout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:background="?android:colorBackground"
+        android:background="?attr/appBodyBackground"
         app:layout_constraintBottom_toTopOf="@id/control_panel"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

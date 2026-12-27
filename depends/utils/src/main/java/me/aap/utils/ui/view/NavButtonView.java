@@ -15,6 +15,7 @@ import android.graphics.CornerPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.drawable.Drawable;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -52,7 +53,7 @@ public class NavButtonView extends LinearLayoutCompat {
 		lp.weight = 1;
 		lp.gravity = Gravity.CENTER;
 		img.setLayoutParams(lp);
-		img.setAlpha(0.5f);
+		img.setAlpha(0.7f);
 		ImageViewCompat.setImageTintList(img, ColorStateList.valueOf(navBar.getTint()));
 		addView(img);
 
@@ -62,7 +63,9 @@ public class NavButtonView extends LinearLayoutCompat {
 			lp.gravity = Gravity.CENTER;
 			t.setLayoutParams(lp);
 			t.setTextAppearance(navBar.textAppearance);
-			t.setVisibility(GONE);
+			t.setSingleLine(true);
+			t.setEllipsize(TextUtils.TruncateAt.END);
+			t.setAlpha(0.75f);
 			addView(t);
 		}
 	}
@@ -76,11 +79,11 @@ public class NavButtonView extends LinearLayoutCompat {
 			i.setAlpha(1f);
 			i.setPadding(0, 0, 0, 0);
 		} else {
-			i.setAlpha(0.5f);
+			i.setAlpha(0.7f);
 			i.setPadding(0, pad, 0, pad);
 		}
 		TextView t = getText();
-		if (t != null) t.setVisibility(selected ? VISIBLE : GONE);
+		if (t != null) t.setAlpha(selected ? 1f : 0.75f);
 	}
 
 	public void setIcon(Drawable icon) {

@@ -124,7 +124,7 @@ public class MediaItemView extends ConstraintLayout
 		setTextAppearance(ctx, getSubtitle(), subtitleTextAppearance, size);
 		if (!grid) {
 			int iconSize = (int) (getTitle().getTextSize() + getSubtitle().getTextSize() + toPx(ctx,
-					10));
+					16));
 			ImageView i = getIcon();
 			ViewGroup.LayoutParams lp = i.getLayoutParams();
 			lp.height = iconSize;
@@ -238,25 +238,21 @@ public class MediaItemView extends ConstraintLayout
 												cancelLoading();
 
 												if (bm != null) {
-													icon.setImageTintList(null);
-													icon.setImageBitmap(bm);
+													setBitmapIcon(icon, bm);
 												} else {
-													icon.setImageTintList(iconTint);
-													icon.setImageResource(i.getIcon());
+													setVectorIcon(icon, i);
 												}
 											});
 
 							if (!loadIcon.isDone()) {
 								ImageView icon = getIcon();
 								icon.clearAnimation();
-								icon.setImageTintList(iconTint);
-								icon.setImageResource(i.getIcon());
+								setVectorIcon(icon, i);
 							}
 						} else {
 							ImageView icon = getIcon();
 							icon.clearAnimation();
-							icon.setImageTintList(iconTint);
-							icon.setImageResource(i.getIcon());
+							setVectorIcon(icon, i);
 							cancelLoading();
 						}
 					}
@@ -290,15 +286,32 @@ public class MediaItemView extends ConstraintLayout
 		if (loading) {
 			rotate.setDuration(1000);
 			rotate.setRepeatCount(Animation.INFINITE);
+			icon.setBackground(null);
 			icon.setImageDrawable(getLoadingDrawable(getContext()));
 			icon.startAnimation(rotate);
 			getSubtitle().setText(R.string.loading);
 		} else {
 			icon.clearAnimation();
-			icon.setImageTintList(iconTint);
-			icon.setImageResource(i.getIcon());
+			setVectorIcon(icon, i);
 			getSubtitle().setText("");
 		}
+	}
+
+	private void setVectorIcon(ImageView icon, Item i) {
+		int size = icon.getLayoutParams().height;
+		int pad = (size > 0) ? size / 6 : (int) toPx(getContext(), 20);
+		icon.setBackgroundResource(R.drawable.icon_tile);
+		icon.setPadding(pad, pad, pad, pad);
+		icon.setImageTintList(iconTint);
+		icon.setImageResource(i.getIcon());
+	}
+
+	private void setBitmapIcon(ImageView icon, Bitmap bm) {
+		icon.setBackgroundResource(R.drawable.icon_tile);
+		icon.setPadding(0, 0, 0, 0);
+		icon.setClipToOutline(true);
+		icon.setImageTintList(null);
+		icon.setImageBitmap(bm);
 	}
 
 	private static Drawable getLoadingDrawable(Context ctx) {

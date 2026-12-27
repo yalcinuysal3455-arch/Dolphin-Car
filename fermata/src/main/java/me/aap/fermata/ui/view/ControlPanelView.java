@@ -9,7 +9,9 @@ import static me.aap.utils.ui.UiUtils.isVisible;
 import static me.aap.utils.ui.UiUtils.toIntPx;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.util.AttributeSet;
@@ -24,8 +26,10 @@ import androidx.annotation.IdRes;
 import androidx.annotation.Nullable;
 import androidx.annotation.StyleRes;
 import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.core.graphics.ColorUtils;
 import androidx.core.view.GestureDetectorCompat;
 
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.textview.MaterialTextView;
 
 import java.util.List;
@@ -69,6 +73,7 @@ public class ControlPanelView extends ConstraintLayout
 		GestureListener {
 	private static final byte MASK_VISIBLE = 1;
 	private static final byte MASK_VIDEO_MODE = 2;
+	private static final int NOW_PLAYING_MIN_WIDTH = 600;
 	private final GestureDetectorCompat gestureDetector;
 	private final ImageView showHideBars;
 	@DimenRes
@@ -76,6 +81,7 @@ public class ControlPanelView extends ConstraintLayout
 	@StyleRes
 	private final int textAppearance;
 	private PlaybackControlPrefs prefs;
+	private int panelBg;
 	private HideTimer hideTimer;
 	private byte mask;
 	private View gestureSource;
@@ -91,7 +97,8 @@ public class ControlPanelView extends ConstraintLayout
 				R.attr.appControlPanelStyle, R.style.AppTheme_ControlPanelStyle);
 		size = ta.getLayoutDimension(R.styleable.ControlPanelView_size, 0);
 		textAppearance = ta.getResourceId(R.styleable.ControlPanelView_textAppearance, 0);
-		setBackgroundColor(ta.getColor(R.styleable.ControlPanelView_android_colorBackground, 0));
+		panelBg = ta.getColor(R.styleable.ControlPanelView_android_colorBackground, 0);
+		setBackgroundColor(panelBg);
 		ta.recycle();
 
 		MainActivityDelegate a = getActivity();
@@ -104,6 +111,29 @@ public class ControlPanelView extends ConstraintLayout
 		g = findViewById(R.id.control_menu_button);
 		g.setOnClickListener(this::showMenu);
 		setShowHideBarsIcon(a);
+		initPlayButton();
+		// Dolphin: alt bardaki parçaya dokununca tam ekran oynatıcıyı aç (orta alan boş kalmasın).
+		findViewById(R.id.now_playing).setOnClickListener(v -> {
+			MainActivityDelegate act = getActivity();
+			if (act.getMediaServiceBinder().getCurrentItem() != null)
+				act.showFragment(R.id.player_fragment);
+			else act.goToCurrent();
+		});
+	}
+
+	private void initPlayButton() {
+		ImageView v = findViewById(R.id.control_play_pause);
+		int fill = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorAccent);
+		int fg = (ColorUtils.calculateLuminance(fill) > 0.3) ? 0xFF0A0F1C : Color.WHITE;
+		int ring = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnPrimary);
+		v.setBackground(new CircleDrawable(fill, ring, UiUtils.toPx(getContext(), 2)));
+		v.setImageTintList(ColorStateList.valueOf(fg));
+	}
+
+	@Override
+	protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+		super.onSizeChanged(w, h, oldw, oldh);
+		if (w != oldw) post(this::computeSize);
 	}
 
 	@Nullable
@@ -137,6 +167,9 @@ public class ControlPanelView extends ConstraintLayout
 		b.bindProgressBar(findViewById(R.id.seek_bar));
 		b.bindProgressTime(findViewById(R.id.seek_time));
 		b.bindProgressTotal(findViewById(R.id.seek_total));
+		NowPlayingView np = findViewById(R.id.now_playing);
+		b.addBroadcastListener(np);
+		np.update(b.getCurrentItem());
 		b.bound();
 	}
 
@@ -175,6 +208,13 @@ public class ControlPanelView extends ConstraintLayout
 		}
 
 		setHeight(R.id.control_next, buttonSize);
+		View play = findViewById(R.id.control_play_pause);
+		int playPad = buttonSize / 4;
+		play.setPadding(playPad, playPad, playPad, playPad);
+
+		NowPlayingView np = findViewById(R.id.now_playing);
+		np.setSize(buttonSize - toIntPx(getContext(), 6), textSize);
+		np.setVisibility((getWidth() >= toIntPx(getContext(), NOW_PLAYING_MIN_WIDTH)) ? VISIBLE : GONE);
 		getLayoutParams().height = panelSize;
 	}
 
@@ -233,12 +273,20 @@ public class ControlPanelView extends ConstraintLayout
 		}
 
 		checkPlaybackTimer(a);
+		a.updateImmersive();
+	}
+
+	public void setImmersive(boolean immersive) {
+		if ((mask & MASK_VIDEO_MODE) != 0) return;
+		super.setVisibility((!immersive && ((mask & MASK_VISIBLE) != 0)) ? VISIBLE : GONE);
 	}
 
 	public void enableVideoMode(@Nullable VideoView v) {
 		MainActivityDelegate a = getActivity();
 		hideTimer = null;
 		mask |= MASK_VIDEO_MODE;
+		// Video üzerinde alt panel tamamen şeffaf olsun ki film/YouTube ikonların arkasından da görünsün.
+		setBackgroundColor(0);
 
 		a.setBarsHidden(true);
 		setShowHideBarsIcon(a);
@@ -266,6 +314,7 @@ public class ControlPanelView extends ConstraintLayout
 		MainActivityDelegate a = getActivity();
 		hideTimer = null;
 		mask &= ~MASK_VIDEO_MODE;
+		setBackgroundColor(panelBg);
 		a.getFloatingButton().setVisibility(VISIBLE);
 
 		if ((mask & MASK_VISIBLE) == 0) {
@@ -277,6 +326,7 @@ public class ControlPanelView extends ConstraintLayout
 		}
 
 		setShowHideBarsIcon(a);
+		a.updateImmersive();
 	}
 
 	@Override
@@ -441,6 +491,8 @@ public class ControlPanelView extends ConstraintLayout
 	@Override
 	public void onActivityEvent(MainActivityDelegate a, long e) {
 		if (handleActivityDestroyEvent(a, e)) {
+			a.getMediaServiceBinder().removeBroadcastListener(
+					(NowPlayingView) findViewById(R.id.now_playing));
 			a.getMediaServiceBinder().unbind();
 			a.getPrefs().removeBroadcastListener(this);
 		}

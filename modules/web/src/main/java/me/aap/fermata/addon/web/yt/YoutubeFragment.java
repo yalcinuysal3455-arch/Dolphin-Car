@@ -42,6 +42,8 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 	private static final Set<String> DEFAULT_URLS = new HashSet<>(Arrays.asList(DEFAULT_URL, DEFAULT_URL + '/'));
 	private static final Pref<LongSupplier> RESUME_POS = Pref.l("YT_RESUME_POS", 0L);
 	private boolean playOnResume;
+	@Nullable
+	private String pendingUrl;
 
 	@Override
 	public int getFragmentId() {
@@ -83,6 +85,13 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 				}
 			}
 			YoutubeWebView.Video video = v;
+			String pending = pendingUrl;
+			pendingUrl = null;
+			if (pending != null) {
+				webView.loadUrl(pending);
+				if (pending.contains("/watch?")) unmute(a, 0);
+				return;
+			}
 			webView.loadUrl(DEFAULT_URL);
 			if ((video != null) && !DEFAULT_URL.equals(video.url())) a.post(() -> webView.reopen(video));
 		});
@@ -156,9 +165,50 @@ public class YoutubeFragment extends WebBrowserFragment implements FermataServic
 		});
 	}
 
+	@Override
+	public void setInput(Object input) {
+		String url = input.toString();
+		String cur = getUrl();
+		boolean music = url.startsWith("https://music.");
+		// The section buttons switch between YouTube and YT Music, but don't interrupt the current page
+		if ((cur != null) && (music || (DEFAULT_URL + '/').equals(url)) &&
+				(cur.startsWith("https://music.") == music)) {
+			return;
+		}
+		loadUrl(url);
+	}
+
 	public void loadUrl(String url) {
 		FermataWebView v = getWebView();
-		if (v != null) v.loadUrl(url);
+		if (v == null) {
+			pendingUrl = url;
+			return;
+		}
+		v.loadUrl(url);
+		if (url.contains("/watch?")) unmute(MainActivityDelegate.get(requireContext()), 0);
+	}
+
+	/** YouTube starts a video opened without a touch muted. */
+	private void unmute(MainActivityDelegate a, int attempt) {
+		if (attempt == 20) return;
+		a.postDelayed(() -> {
+			FermataWebView v = getWebView();
+			if (v == null) return;
+			v.evaluateJavascript("""
+					(function() {
+					  var v = document.querySelector('video');
+					  if (!v || (v.currentTime == 0) || (location.href.indexOf('/watch') < 0)) return 'wait';
+					  var b = document.querySelector('.ytp-unmute, .ytmusic-unmute, [class*="unmute"]');
+					  if (b && (v.muted || b.offsetParent)) b.click();
+					  var p = document.getElementById('movie_player');
+					  if (p && p.unMute) p.unMute();
+					  if (v.muted) { v.muted = false; return 'wait'; }
+					  return 'done';
+					})()""", r -> {
+				if (!"\"done\"".equals(r)) unmute(a, attempt + 1);
+				else Log.i("The video is not muted");
+			});
+		}, 1000);
 	}
 
 	@Override

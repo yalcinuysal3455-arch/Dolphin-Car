@@ -8,6 +8,8 @@
     <attr name="appStreamProgressStyle" format="reference" />
     <attr name="appVideoInfoStyle" format="reference" />
 
+    <attr name="appBodyBackground" format="reference|color" />
+
     <style name="AppTheme" parent="Theme.Utils.Base">
         <item name="android:forceDarkAllowed" tools:targetApi="q">true</item>
         <item name="android:isLightTheme" tools:targetApi="q">false</item>
@@ -19,7 +21,18 @@
         <item name="appEqualizerStyle">@style/AppTheme.EqualizerStyle</item>
         <item name="appStreamProgressStyle">@style/AppTheme.StreamProgressStyle</item>
         <item name="appVideoInfoStyle">@style/AppTheme.VideoInfoStyle</item>
-        <item name="cornerRadius">5dp</item>
+        <item name="appBodyBackground">?android:attr/colorBackground</item>
+        <item name="toolbarStyle">@style/AppTheme.ToolBarStyle</item>
+        <item name="bottomNavigationStyle">@style/AppTheme.NavBarStyle</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <style name="AppTheme.ToolBarStyle" parent="Theme.Utils.Base.ToolBarStyle">
+        <item name="size">48dp</item>
+    </style>
+
+    <style name="AppTheme.NavBarStyle" parent="Theme.Utils.Base.NavBarStyle">
+        <item name="size">52dp</item>
     </style>
 
     <style name="AppTheme.MediaItemStyle">
@@ -30,11 +43,11 @@
         <item name="android:textColor">@color/media_item_text_color</item>
         <item name="tint">@color/media_item_tint</item>
         <item name="indicatorColor">@color/media_item_tint</item>
-        <item name="elevation">20dp</item>
+        <item name="elevation">2dp</item>
     </style>
 
     <style name="AppTheme.ControlPanelStyle">
-        <item name="size">70dp</item>
+        <item name="size">88dp</item>
         <item name="tint">?attr/colorOnPrimary</item>
         <item name="android:colorBackground">?attr/colorPrimary</item>
         <item name="textAppearance">@style/AppTheme.ControlPanelTextAppearance</item>

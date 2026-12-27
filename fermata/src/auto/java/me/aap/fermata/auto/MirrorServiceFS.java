@@ -31,7 +31,10 @@ import me.aap.utils.function.Cancellable;
 import me.aap.utils.log.Log;
 
 public class MirrorServiceFS extends CarAppService {
+	// Dolphin: telefon-bağımsız ekran denemesi açık mı (fizibilite)
+	private static final boolean SPIKE_INDEPENDENT = true;
 	private MirrorDisplay md;
+	private final IndependentDisplay indep = new IndependentDisplay();
 	static SurfaceContainer sc;
 
 	@Override
@@ -89,20 +92,34 @@ public class MirrorServiceFS extends CarAppService {
 		@Override
 		public void onSurfaceAvailable(@NonNull SurfaceContainer sc) {
 			if (sc.getSurface() == null) return;
-			MirrorServiceFS.sc = sc;
-			md.setSurface(sc);
 			scrollStartX = sc.getWidth() / 2f;
 			scrollStartY = sc.getHeight() / 2f;
+			if (SPIKE_INDEPENDENT) {
+				MirrorServiceFS.sc = sc;
+				if (indep.start(MirrorServiceFS.this, sc)) return;
+				// başarısızsa yansıtmaya düş
+			}
+			MirrorServiceFS.sc = sc;
+			md.setSurface(sc);
 		}
 
 		@Override
 		public void onSurfaceDestroyed(@NonNull SurfaceContainer sc) {
+			if (SPIKE_INDEPENDENT && indep.isRunning()) {
+				indep.stop();
+				MirrorServiceFS.sc = null;
+				return;
+			}
 			md.releaseSurface(MirrorServiceFS.sc);
 			MirrorServiceFS.sc = null;
 		}
 
 		@Override
 		public void onClick(float x, float y) {
+			if (SPIKE_INDEPENDENT && indep.isRunning()) {
+				indep.tap(x, y);
+				return;
+			}
 			if (scrollUp != null) {
 				scrollUp.cancel();
 				scrollUp = null;
@@ -112,6 +129,7 @@ public class MirrorServiceFS extends CarAppService {
 
 		@Override
 		public void onScroll(float distanceX, float distanceY) {
+			if (SPIKE_INDEPENDENT && indep.isRunning()) return; // deneme: kaydırma sonra
 			var md = md();
 			var time = uptimeMillis();
 			scrollMoveTime = time;
@@ -143,6 +161,7 @@ public class MirrorServiceFS extends CarAppService {
 
 		@Override
 		public void onScale(float focusX, float focusY, float scaleFactor) {
+			if (SPIKE_INDEPENDENT && indep.isRunning()) return; // deneme: ölçekleme sonra
 			scrollStartX = focusX;
 			scrollStartY = focusY;
 			md().scale(focusX, focusY, scaleFactor > 1f);
@@ -153,10 +172,16 @@ public class MirrorServiceFS extends CarAppService {
 		public Template onGetTemplate() {
 			var homeButton = new Action.Builder().setIcon(
 							new CarIcon.Builder(createWithResource(getCarContext(), R.drawable.home)).build())
-					.setOnClickListener(MirrorActivity::onHomeButtonClick).build();
+					.setOnClickListener(() -> {
+						if (SPIKE_INDEPENDENT && indep.isRunning()) indep.goHome();
+						else MirrorActivity.onHomeButtonClick();
+					}).build();
 			var backButton = new Action.Builder().setIcon(
 							new CarIcon.Builder(createWithResource(getCarContext(), R.drawable.back)).build())
-					.setOnClickListener(MirrorActivity::onBackButtonClick).build();
+					.setOnClickListener(() -> {
+						if (SPIKE_INDEPENDENT && indep.isRunning()) indep.goBack();
+						else MirrorActivity.onBackButtonClick();
+					}).build();
 			return new NavigationTemplate.Builder().setActionStrip(
 							new ActionStrip.Builder().addAction(homeButton).addAction(backButton).build())
 					.setMapActionStrip(new ActionStrip.Builder().addAction(Action.PAN).build()).build();
