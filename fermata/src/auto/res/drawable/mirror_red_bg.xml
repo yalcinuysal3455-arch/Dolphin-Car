@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dolphin "Ekran Yansıtma" ikonu arka planı: düz kırmızı yerine derinlik veren radyal degrade
+     (ortası parlak, kenarları koyu kırmızı) — daha "pro" görünüm. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:type="radial"
+        android:centerX="0.5"
+        android:centerY="0.40"
+        android:startColor="#FFE53935"
+        android:centerColor="#FFC62828"
+        android:endColor="#FF7A0D0D"
+        android:gradientRadius="80dp" />
+</shape>

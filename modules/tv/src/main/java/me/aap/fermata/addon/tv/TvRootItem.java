@@ -1,8 +1,15 @@
 package me.aap.fermata.addon.tv;
 
+import android.content.Context;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,10 +27,12 @@ import me.aap.fermata.media.lib.MediaLib;
 import me.aap.fermata.media.lib.MediaLib.Item;
 import me.aap.utils.async.FutureSupplier;
 import me.aap.utils.collection.CollectionUtils;
+import me.aap.utils.function.BooleanSupplier;
 import me.aap.utils.function.IntSupplier;
 import me.aap.utils.function.Supplier;
 import me.aap.utils.log.Log;
 import me.aap.utils.pref.PreferenceStore;
+import me.aap.utils.resource.Rid;
 
 import static me.aap.utils.async.Async.forEach;
 import static me.aap.utils.async.Completed.completed;
@@ -37,6 +46,16 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 	public static final String ID = "TV";
 	private static final Pref<IntSupplier> SOURCE_COUNTER = Pref.i("SOURCE_COUNTER", 0).withInheritance(false);
 	private static final Pref<Supplier<int[]>> SOURCE_IDS = Pref.ia("SOURCE_IDS", () -> new int[0]).withInheritance(false);
+	// Kurulumla gelen "Dolphin TV" listesi yalnızca bir kez eklenir (kullanıcı silerse geri gelmez).
+	// Kullanıcının kendi listesi olsa bile eklenir (yan yana görünür).
+	private static final Pref<BooleanSupplier> DOLPHIN_TV_ADDED = Pref.b("DOLPHIN_TV_ADDED", false).withInheritance(false);
+	// Gömülü liste her güncellendiğinde bu sürümü artır: mevcut kullanıcıda da yerel dosya yenilenir
+	// (yeni kanallar görünür), kaynak ise tekrar eklenmez.
+	private static final Pref<IntSupplier> DOLPHIN_TV_VER = Pref.i("DOLPHIN_TV_VER", 0).withInheritance(false);
+	private static final int DEFAULT_ASSET_VER = 2;
+	private static final String DEFAULT_ASSET = "dolphin_tr.m3u";
+	private static final String DEFAULT_SRC_ID = "dolphin_tr";
+	private static final String DEFAULT_SRC_NAME = "Dolphin TV";
 	private final DefaultMediaLib lib;
 
 	public TvRootItem(DefaultMediaLib lib) {
@@ -108,6 +127,7 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 
 	@Override
 	protected FutureSupplier<List<Item>> listChildren() {
+		ensureDefaults();
 		int[] ids = getIntArrayPref(SOURCE_IDS);
 		List<Integer> idList = new ArrayList<>(ids.length);
 		for (int i : ids) idList.add(i);
@@ -137,6 +157,51 @@ public class TvRootItem extends ItemContainer<TvM3uItem> implements TvItem {
 		return id.startsWith(TvM3uTrackItem.SCHEME)
 				|| id.startsWith(TvM3uGroupItem.SCHEME)
 				|| id.startsWith(TvM3uItem.SCHEME);
+	}
+
+	/**
+	 * İlk açılışta kurulumla gelen "Dolphin TV" listesini (TRT + ücretsiz ulusal) yerel bir dosyaya
+	 * kopyalayıp kaynak olarak ekler. Kullanıcının kendi listesi olsa bile eklenir (yan yana). Yalnızca
+	 * bir kez yapılır; kullanıcı silerse tekrar eklenmez.
+	 */
+	private void ensureDefaults() {
+		boolean added = getBooleanPref(DOLPHIN_TV_ADDED);
+		// Kaynak zaten eklenmiş ve yerel dosya güncelse yapacak bir şey yok.
+		if (added && (getIntPref(DOLPHIN_TV_VER) >= DEFAULT_ASSET_VER)) return;
+		File out;
+		try {
+			Context ctx = lib.getContext();
+			File dir = new File(ctx.getFilesDir(), "tv");
+			if (!dir.exists() && !dir.mkdirs()) throw new IOException("Failed to create " + dir);
+			out = new File(dir, DEFAULT_ASSET);
+			// Gömülü listeyi yerel dosyaya (yeniden) kopyala — böylece sürüm arttığında mevcut
+			// kullanıcıda da yeni kanallar görünür (aynı yol, kaynak değişmez).
+			try (InputStream in = ctx.getAssets().open(DEFAULT_ASSET);
+					 OutputStream os = new FileOutputStream(out)) {
+				byte[] buf = new byte[8192];
+				for (int n; (n = in.read(buf)) > 0; ) os.write(buf, 0, n);
+			}
+		} catch (Exception ex) {
+			Log.e(ex, "Failed to copy the default TV list");
+			return;
+		}
+		try (PreferenceStore.Edit e = editPreferenceStore()) {
+			e.setIntPref(DOLPHIN_TV_VER, DEFAULT_ASSET_VER);
+		}
+		// Yerel dosya güncellendi; kaynak zaten varsa tekrar ekleme.
+		if (added) return;
+		try (PreferenceStore.Edit e = editPreferenceStore()) {
+			e.setBooleanPref(DOLPHIN_TV_ADDED, true);
+		}
+		try {
+			Rid rid = TvM3uFileSystem.getInstance().toRid(DEFAULT_SRC_ID);
+			TvM3uFile m3u = new TvM3uFile(rid);
+			m3u.setName(DEFAULT_SRC_NAME);
+			m3u.setUrl(out.getAbsolutePath());
+			addSource(m3u);
+		} catch (Exception ex) {
+			Log.e(ex, "Failed to add the default TV source");
+		}
 	}
 
 	public void addSource(TvM3uFile m3u) {

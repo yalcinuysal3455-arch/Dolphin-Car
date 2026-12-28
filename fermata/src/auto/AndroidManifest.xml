@@ -46,6 +46,18 @@
             android:value="5"
             tools:ignore="MetadataTagInsideApplicationTag" />
 
+        <!--
+            Dolphin: Araç AA ekranında listede İKİ giriş var:
+            (1) CarService = "Dolphin Car" — ESKİ projeksiyon yolu (MainCarActivity). Tam ekran,
+                AA'nın Home/Geri çerçevesi YOK (hideAppHeader/hideMenuButton), gerçek dokunma →
+                kaydırma doğal çalışır. Kullanıcı tercihi: tam ekran. Kendi otomatik-gizlenen
+                Home/Geri tuşlarımız uygulama içinde çizilir.
+            (2) MirrorService = "Dolphin Car Ekran Yansıtma" (kırmızı ikon).
+            MirrorServiceFS (bağımsız-ekran/CarAppService) AA listesinden GİZLENDİ: NavigationTemplate
+            sağ üstte zorunlu Home/Geri çiziyordu ve istenmedi; ayrıca tek giriş kalınca eski yolun
+            "bir süre sonra bu moda düşmesi" riski de ortadan kalkar. Servis tanımı kodla uyum için
+            duruyor ama artık launch edilemez.
+        -->
         <service
             android:name="me.aap.fermata.auto.CarService"
             android:exported="true"
@@ -78,13 +90,7 @@
             android:exported="true"
             android:icon="@drawable/mirror_fs"
             android:label="@string/mirror_fs_service_name"
-            tools:ignore="ExportedService">
-            <intent-filter>
-                <action android:name="androidx.car.app.CarAppService" />
-                <category android:name="androidx.car.app.category.NAVIGATION" />
-                <category android:name="android.intent.category.APP_MAPS" />
-            </intent-filter>
-        </service>
+            tools:ignore="ExportedService" />
 
         <activity
             android:name="me.aap.fermata.auto.ProjectionActivity"

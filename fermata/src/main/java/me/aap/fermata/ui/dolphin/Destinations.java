@@ -125,6 +125,64 @@ public final class Destinations {
 		});
 	}
 
+	/** Seçili harita sağlayıcısı: 0 - Dolphin (uygulama içi), 1 - Google, 2 - Yandex, 3 - Waze. */
+	private static int provider(MainActivityDelegate a) {
+		return a.getPrefs().getIntPref(MainActivityPrefs.DOLPHIN_NAVIGATION);
+	}
+
+	/** "Harita" kartı: seçili harita uygulamasını (varsa mevcut konumla) açar. */
+	public static void openMap(MainActivityDelegate a) {
+		int p = provider(a);
+		// p==0: uygulama içi Dolphin haritası (Sürüş kartıyla aynı). p>=1: telefondaki gibi seçili dış
+		// uygulamayı AÇ (Google/Yandex/Waze) — araçta da. Navigasyon niyetleri araçta çalıştığından
+		// uygulamayı doğrudan başlatıcı intent'iyle açıyoruz; mevcut konum varsa haritada o noktayı gösterir.
+		if (p == 0) {
+			a.showFragment(R.id.drive_fragment);
+			return;
+		}
+		Location l = DriveTracker.get().getLocation();
+		// Araçta (Android Auto) başlatıcı (launcher) intent'i ekrana YANSIMIYOR — uygulama telefonda
+		// açılıyor, DHU/araç ekranında hiçbir şey görünmüyor. Bu yüzden araçta startApp'i atlayıp doğrudan
+		// AA'nın projekte ettiği ACTION_VIEW (geo:/navi/scheme) niyetini kullanıyoruz. Telefonda ise eskisi
+		// gibi uygulamayı başlatıcı intent'iyle tam açıyoruz.
+		boolean car = a.isCarActivityNotMirror();
+		boolean ok;
+		switch (p) {
+			case 2:
+				ok = (!car && startApp(a, "ru.yandex.yandexmaps")) || start(a, Uri.parse("yandexmaps://")) ||
+						(!car && start(a, Uri.parse("https://yandex.com/maps/")));
+				break;
+			case 3:
+				ok = (!car && startApp(a, "com.waze")) || start(a, Uri.parse("waze://")) ||
+						(!car && start(a, Uri.parse("https://waze.com/ul")));
+				break;
+			default:
+				String g = (l != null) ? ("geo:" + l.getLatitude() + "," + l.getLongitude() + "?q=" +
+						l.getLatitude() + "," + l.getLongitude()) : null;
+				ok = (!car && startApp(a, "com.google.android.apps.maps")) ||
+						((g != null) && start(a, Uri.parse(g))) ||
+						(!car && start(a, Uri.parse("https://maps.google.com/")));
+		}
+		// Hiçbiri açılamadıysa en azından uygulama içi haritayı göster.
+		if (!ok) a.showFragment(R.id.drive_fragment);
+	}
+
+	/** Bir uygulamayı başlatıcı intent'iyle açar (telefon ikonuna basar gibi); yoksa false. */
+	private static boolean startApp(MainActivityDelegate a, String pkg) {
+		try {
+			Intent i = a.getContext().getPackageManager().getLaunchIntentForPackage(pkg);
+			if (i == null) return false;
+			i.addFlags(FLAG_ACTIVITY_NEW_TASK);
+			Context ctx = a.isCarActivityNotMirror() ? a.getContext().getApplicationContext() :
+					a.getContext();
+			ctx.startActivity(i);
+			return true;
+		} catch (Exception ex) {
+			Log.w(ex, "Failed to launch " + pkg);
+			return false;
+		}
+	}
+
 	/** "Arabam Nerede": kayıtlı park konumuna rota kurar. */
 	public static void goToCar(MainActivityDelegate a) {
 		double[] c = DriveTracker.get().getCarLocation();
@@ -133,10 +191,24 @@ public final class Destinations {
 			return;
 		}
 		String label = a.getString(R.string.dd_my_car);
-		if (a.getPrefs().getIntPref(MainActivityPrefs.DOLPHIN_NAVIGATION) == 1) {
-			boolean ok = start(a, Uri.parse("google.navigation:q=" + c[0] + "," + c[1])) ||
-					start(a, Uri.parse("geo:" + c[0] + "," + c[1] + "?q=" + c[0] + "," + c[1] +
-							"(" + Uri.encode(label) + ")"));
+		int p = provider(a);
+		if (p >= 1) {
+			String ll = c[0] + "," + c[1];
+			boolean ok;
+			switch (p) {
+				case 2:
+					ok = start(a, Uri.parse("yandexnavi://build_route_on_map?lat_to=" + c[0] +
+							"&lon_to=" + c[1])) ||
+							start(a, Uri.parse("https://yandex.com/maps/?rtext=~" + ll + "&rtt=auto"));
+					break;
+				case 3:
+					ok = start(a, Uri.parse("waze://?ll=" + ll + "&navigate=yes")) ||
+							start(a, Uri.parse("https://waze.com/ul?ll=" + ll + "&navigate=yes"));
+					break;
+				default:
+					ok = start(a, Uri.parse("google.navigation:q=" + ll)) ||
+							start(a, Uri.parse("geo:" + ll + "?q=" + ll + "(" + Uri.encode(label) + ")"));
+			}
 			if (ok) a.getAssistant().show(a.getString(R.string.dd_a_nav, label));
 			else a.getAssistant().say(a.getString(R.string.dd_a_nav_failed));
 			return;
@@ -163,8 +235,9 @@ public final class Destinations {
 	}
 
 	private static void go(MainActivityDelegate a, String query, @Nullable String tag) {
-		if (a.getPrefs().getIntPref(MainActivityPrefs.DOLPHIN_NAVIGATION) == 1) {
-			boolean ok = (tag == null) ? openRoute(a, query) : openNearest(a, query);
+		int p = provider(a);
+		if (p >= 1) {
+			boolean ok = (tag == null) ? openRoute(a, query, p) : openNearest(a, query, p);
 			if (ok) a.getAssistant().show(a.getString(R.string.dd_a_nav, query));
 			else a.getAssistant().say(a.getString(R.string.dd_a_nav_failed));
 			return;
@@ -185,15 +258,35 @@ public final class Destinations {
 		return null;
 	}
 
-	private static boolean openRoute(MainActivityDelegate a, String destination) {
-		return start(a, Uri.parse("google.navigation:q=" + Uri.encode(destination))) ||
-				start(a, Uri.parse("geo:0,0?q=" + Uri.encode(destination)));
+	private static boolean openRoute(MainActivityDelegate a, String destination, int p) {
+		String e = Uri.encode(destination);
+		switch (p) {
+			case 2:
+				return start(a, Uri.parse("yandexnavi://map_search?text=" + e)) ||
+						start(a, Uri.parse("https://yandex.com/maps/?text=" + e + "&rtt=auto"));
+			case 3:
+				return start(a, Uri.parse("waze://?q=" + e + "&navigate=yes")) ||
+						start(a, Uri.parse("https://waze.com/ul?q=" + e + "&navigate=yes"));
+			default:
+				return start(a, Uri.parse("google.navigation:q=" + e)) ||
+						start(a, Uri.parse("geo:0,0?q=" + e));
+		}
 	}
 
-	private static boolean openNearest(MainActivityDelegate a, String query) {
+	private static boolean openNearest(MainActivityDelegate a, String query, int p) {
 		// The list of the places can't be used on the car screen: go to the best match there
-		if (a.isCarActivityNotMirror()) return openRoute(a, query);
-		return start(a, Uri.parse("geo:0,0?q=" + Uri.encode(query)));
+		if (a.isCarActivityNotMirror()) return openRoute(a, query, p);
+		String e = Uri.encode(query);
+		switch (p) {
+			case 2:
+				return start(a, Uri.parse("yandexnavi://map_search?text=" + e)) ||
+						start(a, Uri.parse("https://yandex.com/maps/?text=" + e));
+			case 3:
+				return start(a, Uri.parse("waze://?q=" + e)) ||
+						start(a, Uri.parse("https://waze.com/ul?q=" + e));
+			default:
+				return start(a, Uri.parse("geo:0,0?q=" + e));
+		}
 	}
 
 	private static boolean start(MainActivityDelegate a, Uri uri) {

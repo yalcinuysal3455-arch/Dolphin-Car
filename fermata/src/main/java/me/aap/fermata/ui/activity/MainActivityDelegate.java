@@ -120,6 +120,7 @@ import me.aap.fermata.ui.dolphin.BrowseTheme;
 import me.aap.fermata.ui.dolphin.DriveFragment;
 import me.aap.fermata.ui.dolphin.HomeFragment;
 import me.aap.fermata.ui.dolphin.PlayerFragment;
+import me.aap.fermata.ui.dolphin.RadioFragment;
 import me.aap.fermata.ui.dolphin.ImmersiveFragment;
 import me.aap.fermata.ui.fragment.AudioEffectsFragment;
 import me.aap.fermata.ui.fragment.FavoritesFragment;
@@ -723,9 +724,18 @@ public class MainActivityDelegate extends ActivityDelegate
 	public ActivityFragment showFragment(int id, Object input) {
 		BodyLayout b = getBody();
 		if (b.isVideoMode()) b.setMode(BodyLayout.Mode.BOTH);
+		// Dolphin: her ekran geçişinde seçili temanın renk overlay'ini tema nesnesine yeniden bindir
+		// ki YENİ açılan gözat ekranı (Klasörler/Favoriler/Listeler/Web...) doğru renklerle oluşsun;
+		// ardından kalıcı çerçeveyi (arka plan vb.) Kit renklerinden boya.
+		me.aap.fermata.ui.dolphin.BrowseTheme.applyOverlay(this);
 		ActivityFragment f = super.showFragment(id, input);
 		updateNavOverlay();
 		updateImmersive();
+		// Nav bar / araç çubuğu düğmeleri FRAGMENT_CHANGED olayıyla POSTLANARAK yeniden kurulduğundan,
+		// çerçeve stilini de POST ediyoruz ki yeniden kurulumdan SONRA uygulansın (yoksa boşa gider).
+		View mroot = findViewById(R.id.main_activity);
+		if (mroot != null) mroot.post(() -> me.aap.fermata.ui.dolphin.BrowseTheme.styleChrome(this));
+		else me.aap.fermata.ui.dolphin.BrowseTheme.styleChrome(this);
 		return f;
 	}
 
@@ -734,6 +744,14 @@ public class MainActivityDelegate extends ActivityDelegate
 		Context ctx = a.getContext();
 		ConstraintLayout root = a.findViewById(R.id.main_activity);
 		if (root == null) return;
+		// Dolphin: araçta diyaloglar (ör. "Nereye gidelim?" metin girişi) ekranın ortasında açılıyordu;
+		// araç klavyesi açılınca metin alanını kapatıyordu. context_menu katmanını üste hizala ki giriş
+		// alanı ve tuşlar klavyenin ÜSTÜNDE kalsın.
+		View cm = root.findViewById(R.id.context_menu);
+		if ((cm != null) && (cm.getLayoutParams() instanceof ConstraintLayout.LayoutParams clp)) {
+			clp.verticalBias = 0.12f;
+			cm.setLayoutParams(clp);
+		}
 		float d = ctx.getResources().getDisplayMetrics().density;
 		android.widget.LinearLayout bar = new android.widget.LinearLayout(ctx);
 		bar.setId(View.generateViewId());
@@ -749,13 +767,15 @@ public class MainActivityDelegate extends ActivityDelegate
 		bar.addView(navButton(ctx, R.drawable.dd_back, this::onBackPressed, false));
 		bar.addView(navButton(ctx, R.drawable.dd_home, () -> showFragment(R.id.home_fragment), true));
 		bar.setVisibility(View.GONE);
+		// Dolphin: Geri/Ana tuşları sol-ortada değil, SOL-ALTTA dursun ve altta medya oynatıcı (kontrol
+		// paneli) varsa onun TAM ÜSTÜNDE kalsın. Oynatıcı yoksa (GONE) kısıt en alta iner → sol-alt köşe.
 		ConstraintLayout.LayoutParams lp =
 				new ConstraintLayout.LayoutParams(ConstraintLayout.LayoutParams.WRAP_CONTENT,
 						ConstraintLayout.LayoutParams.WRAP_CONTENT);
 		lp.startToStart = R.id.main_activity;
-		lp.topToTop = R.id.main_activity;
-		lp.bottomToBottom = R.id.main_activity;
+		lp.bottomToTop = R.id.control_panel;
 		lp.setMarginStart(Math.round(8 * d));
+		lp.bottomMargin = Math.round(12 * d);
 		root.addView(bar, lp);
 		navOverlay = bar;
 
@@ -779,8 +799,8 @@ public class MainActivityDelegate extends ActivityDelegate
 				new ConstraintLayout.LayoutParams(ConstraintLayout.LayoutParams.WRAP_CONTENT,
 						ConstraintLayout.LayoutParams.WRAP_CONTENT);
 		plp.startToStart = R.id.main_activity;
-		plp.topToTop = R.id.main_activity;
-		plp.bottomToBottom = R.id.main_activity;
+		plp.bottomToTop = R.id.control_panel;
+		plp.bottomMargin = Math.round(12 * d);
 		root.addView(peek, plp);
 		navPeek = peek;
 	}
@@ -793,13 +813,27 @@ public class MainActivityDelegate extends ActivityDelegate
 		navOverlay.postDelayed(collapseNav, 4500);
 	}
 
+	/**
+	 * Dolphin: Araç (legacy tam ekran) modunda ekrana her dokunuşta kendi Home/Geri tuşlarımızı
+	 * göster; 4 sn boyunca yeni dokunuş olmazsa gizle. Ana ekran ve Sürüş ekranında (kendi üst
+	 * düğmeleri olduğu için) gösterilmez. CarTouchLayout.dispatchTouchEvent'ten çağrılır.
+	 */
+	public void onSurfaceTouch() {
+		if (navOverlay == null || !isCarActivity()) return;
+		int id = getActiveFragmentId();
+		if ((id == R.id.home_fragment) || (id == R.id.drive_fragment) || (id == R.id.radio_fragment))
+			return;
+		if (navPeek != null) navPeek.setVisibility(View.GONE);
+		if (navOverlay.getVisibility() != View.VISIBLE) navOverlay.setVisibility(View.VISIBLE);
+		navOverlay.removeCallbacks(collapseNav);
+		navOverlay.postDelayed(collapseNav, 4000);
+	}
+
 	private void collapseNavBar() {
 		if (navOverlay == null) return;
 		navOverlay.setVisibility(View.GONE);
-		int id = getActiveFragmentId();
-		boolean screen = (id != R.id.home_fragment) && (id != R.id.drive_fragment)
-				&& (id != R.id.settings_fragment);
-		if (navPeek != null) navPeek.setVisibility(screen ? View.VISIBLE : View.GONE);
+		// Peek tutamağı artık kullanılmıyor: tuşlar ekrana dokununca belirir (onSurfaceTouch).
+		if (navPeek != null) navPeek.setVisibility(View.GONE);
 	}
 
 	private android.widget.ImageView navButton(Context ctx, int icon, Runnable click, boolean gap) {
@@ -826,12 +860,9 @@ public class MainActivityDelegate extends ActivityDelegate
 
 	private void updateNavOverlay() {
 		if (navOverlay == null) return;
-		int id = getActiveFragmentId();
-		boolean screen = (id != R.id.home_fragment) && (id != R.id.drive_fragment)
-				&& (id != R.id.settings_fragment);
 		navOverlay.removeCallbacks(collapseNav);
 		navOverlay.setVisibility(View.GONE);
-		if (navPeek != null) navPeek.setVisibility(screen ? View.VISIBLE : View.GONE);
+		if (navPeek != null) navPeek.setVisibility(View.GONE);
 	}
 
 	/** Hides all the controls while a screen that needs the whole area is shown. */
@@ -839,12 +870,22 @@ public class MainActivityDelegate extends ActivityDelegate
 		ControlPanelView cp = getControlPanel();
 		if ((cp == null) || (getNavBar() == null) || (getFloatingButton() == null)) return;
 		boolean im = !isVideoMode() && (getActiveFragment() instanceof ImmersiveFragment);
-		if (!im && !immersive) return;
+		// Dolphin: Web tarayıcıda, Ayarlar'da ve Hakkında (generic) ekranında alt medya oynatıcı
+		// (kontrol paneli) gizlensin.
+		int afid = getActiveFragmentId();
+		boolean hideCp = !isVideoMode() && ((afid == R.id.web_browser_fragment)
+				|| (afid == R.id.settings_fragment) || (afid == R.id.audio_effects_fragment)
+				|| (afid == me.aap.utils.R.id.generic_fragment));
 		immersive = im;
-		cp.setImmersive(im);
+		cp.setImmersive(im || hideCp);
 		if (isVideoMode()) return;
-		getNavBar().setVisibility((im || isBarsHidden()) ? GONE : VISIBLE);
-		getFloatingButton().setVisibility(im ? GONE : VISIBLE);
+		// Dolphin: alt menü barı tamamen kaldırıldı. Gezinme, ana ekran kartları ve araç çubuğundaki
+		// "Ana Sayfa" tuşu ile yapılır; böylece oynatıcı (kontrol paneli) en alta iner, üstte alan açılır.
+		getNavBar().setVisibility(GONE);
+		// Dolphin: yüzen yuvarlak menü (FAB) normalde gizli — ama TV ekranında "+" ile yeni IPTV listesi
+		// (kaynak) eklemek için gösterilsin (hem telefonda hem araçta). TvFloatingButtonMediator kök
+		// sayfada "tv_add" ikonu gösterir, alt sayfalarda geri tuşuna döner.
+		getFloatingButton().setVisibility((afid == R.id.tv_fragment) ? VISIBLE : GONE);
 	}
 
 	@Override
@@ -861,6 +902,8 @@ public class MainActivityDelegate extends ActivityDelegate
 			return new DriveFragment();
 		} else if (id == R.id.player_fragment) {
 			return new PlayerFragment();
+		} else if (id == R.id.radio_fragment) {
+			return new RadioFragment();
 		} else if (id == R.id.folders_fragment) {
 			return new FoldersFragment();
 		} else if (id == R.id.favorites_fragment) {
@@ -1203,20 +1246,17 @@ public class MainActivityDelegate extends ActivityDelegate
 		float d = dm.density;
 		var prefs = getPrefs();
 		int top = 0, bottom = 0, left = 0, right = 0;
-		if (prefs.getBooleanPref(MainActivityPrefs.CAR_SAFE_AUTO)) {
-			if (dm.densityDpi >= 200) {
-				bottom = Math.round(76 * d); // geniş/yatay profil: AA çubuğu altta (+ etiket payı)
-			} else {
-				left = Math.round(100 * d); // dar/dikey profil: AA sol rayda
-				top = Math.round(52 * d);   // + üstte durum/geri-ana düğmeleri
-			}
-		}
+		// Dolphin: TEK giriş artık eski projeksiyon yolu (MainCarActivity, tam ekran). Bu yolda AA'nın
+		// Home/Geri çerçevesi yok ve içerik tüm yüzeyi kaplamalı — kullanıcı isteği: ÜST/ALT boşluk
+		// OLMASIN. Bu yüzden dpi-tabanlı otomatik boşluk UYGULANMAZ; yalnızca kullanıcının elle
+		// girdiği CAR_SAFE_* değerleri (varsa) eklenir. (Alt sistem çubuğu örtüşmesi görülürse
+		// CAR_SAFE_BOTTOM ile ince ayar yapılabilir.)
 		top += Math.round(prefs.getIntPref(MainActivityPrefs.CAR_SAFE_TOP) * d);
 		bottom += Math.round(prefs.getIntPref(MainActivityPrefs.CAR_SAFE_BOTTOM) * d);
 		left += Math.round(prefs.getIntPref(MainActivityPrefs.CAR_SAFE_LEFT) * d);
 		right += Math.round(prefs.getIntPref(MainActivityPrefs.CAR_SAFE_RIGHT) * d);
-		Log.i("DOLPHIN-CAR dpi=", dm.densityDpi, " d=", d, " pad L/T/R/B=", left, "/", top, "/",
-				right, "/", bottom);
+		Log.i("DOLPHIN-CAR dpi=", dm.densityDpi, " d=", d, " pad L/T/R/B=",
+				left, "/", top, "/", right, "/", bottom);
 		insetRoot.setPadding(left, top, right, bottom);
 	}
 
@@ -1292,7 +1332,10 @@ public class MainActivityDelegate extends ActivityDelegate
 		} else if (prefs.contains(VOICE_CONTROL_SUBST)) {
 			if (assistant != null) assistant.updateWordSubst();
 		} else if (prefs.contains(MainActivityPrefs.DOLPHIN_THEME)) {
+			// Önce overlay'i tema nesnesine bindir, SONRA tüm fragment'leri yeniden oluştur ki gözat
+			// ekranları yeni temayla tutarlı inflate olsun (AA'da recreate() çalışmıyor), en son çerçeve.
 			BrowseTheme.applyOverlay(this);
+			reloadFragments();
 			BrowseTheme.styleChrome(this);
 		} else if (prefs.contains(CLOCK_POS)) {
 			getBody().getVideoView().setClockPos(getPrefs().getClockPosPref());

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dolphin Car yunusu (dd_logo), KIRMIZI renkte — "Ekran Yansıtma"yı ayırt etmek için. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/dd_logo"
+    android:tint="#FFE53935" />

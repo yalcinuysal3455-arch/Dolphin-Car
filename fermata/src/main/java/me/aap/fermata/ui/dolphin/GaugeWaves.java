@@ -159,10 +159,10 @@ class GaugeWaves extends View {
 
 	/** Dalgalanma: analog kadranın etrafından dolaşan loblu dalga halkaları. */
 	private void drawWaves(Canvas c) {
-		int rings = 3;
+		int rings = 4;
 		for (int r = 0; r < rings; r++) {
-			float rr = baseR * (1.10f + 0.16f * r);
-			float amp = baseR * (0.05f + 0.03f * r) * (0.5f + 1.3f * shown);
+			float rr = baseR * (1.10f + 0.15f * r);
+			float amp = baseR * (0.06f + 0.035f * r) * (0.6f + 1.9f * shown);
 			int lobes = 5 + r;
 			double spin = phase * (0.5 + 0.25 * r) * ((r % 2 == 0) ? 1 : -1);
 			path.reset();
@@ -176,9 +176,9 @@ class GaugeWaves extends View {
 			}
 			path.close();
 			int col = ColorUtils.blendARGB(Kit.CYAN, Kit.MINT, r / (float) rings);
-			int al = Math.round((0x30 + 0xA0 * Math.min(1f, 0.25f + shown)) * (1f - 0.22f * r));
+			int al = Math.round((0x40 + 0xBF * Math.min(1f, 0.3f + shown)) * (1f - 0.18f * r));
 			ring.setColor(Kit.alpha(col, Math.min(0xFF, Math.max(0, al))));
-			ring.setStrokeWidth(Math.max(2f, baseR * 0.018f * (1f + 0.6f * shown)));
+			ring.setStrokeWidth(Math.max(2f, baseR * 0.024f * (1f + 0.7f * shown)));
 			c.drawPath(path, ring);
 		}
 	}

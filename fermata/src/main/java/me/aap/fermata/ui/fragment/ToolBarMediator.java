@@ -52,6 +52,9 @@ public class ToolBarMediator implements ToolBarView.Mediator.BackTitleFilter {
 	public void enable(ToolBarView tb, ActivityFragment f) {
 		ToolBarView.Mediator.BackTitleFilter.super.enable(tb, f);
 		MainActivityDelegate a = MainActivityDelegate.get(tb.getContext());
+		// Dolphin: alt menü barı kaldırıldığından, klasör içinde hapis kalmamak için araç çubuğuna
+		// "Ana Sayfa" tuşu eklenir.
+		addButton(tb, R.drawable.dd_home, ToolBarMediator::onHomeButtonClick, R.id.tool_home, LEFT);
 		addButton(tb, R.drawable.title, ToolBarMediator::onViewButtonClick, R.id.tool_view);
 		addButton(tb, R.drawable.sort, ToolBarMediator::onSortButtonClick, R.id.tool_sort);
 
@@ -138,6 +141,10 @@ public class ToolBarMediator implements ToolBarView.Mediator.BackTitleFilter {
 	private static void setButtonVisibility(ToolBarView tb, @IdRes int id, int visibility) {
 		View v = tb.findViewById(id);
 		if (v != null) v.setVisibility(visibility);
+	}
+
+	private static void onHomeButtonClick(View v) {
+		MainActivityDelegate.get(v.getContext()).showFragment(R.id.home_fragment);
 	}
 
 	private static void onViewButtonClick(View v) {

@@ -413,6 +413,32 @@ public abstract class ActivityDelegate implements EventBroadcaster<ActivityListe
 		}
 	}
 
+	/**
+	 * Dolphin: önbellekteki TÜM fragment görünümlerini yok edip aktif olanı yeniden oluşturur.
+	 * showFragment fragment'leri gizleyip tekrar gösterdiği (yeniden inflate etmediği) için, renk
+	 * teması canlı değiştiğinde gözat ekranları eski renkte kalıyordu; bu, hepsini yeni temayla
+	 * yeniden inflate ettirir. recreate()'in çalışmadığı araç (AA) modunda tek seçenek budur.
+	 */
+	public void reloadFragments() {
+		int cur = getActiveFragmentId();
+		try {
+			var fm = getSupportFragmentManager();
+			var tr = fm.beginTransaction();
+			boolean any = false;
+			// Aktif (görünen) fragment'e dokunma — o kendi rebuild'iyle yenilenir; yalnızca gizli
+			// (önbellekteki) gözat ekranlarını kaldır ki bir sonraki açılışta yeni temayla inflate olsunlar.
+			for (var f : fm.getFragments()) {
+				if (f instanceof ActivityFragment af && af.getFragmentId() != cur) {
+					tr.remove(f);
+					any = true;
+				}
+			}
+			if (any) tr.commitNow();
+		} catch (Throwable err) {
+			Log.e(err, "reloadFragments failed");
+		}
+	}
+
 	protected ActivityFragment createFragment(int id) {
 		if (id == R.id.file_picker) return new FilePickerFragment();
 		else if (id == R.id.generic_fragment) return new GenericFragment();

@@ -315,6 +315,19 @@ public class SettingsFragment extends MainActivityFragment
 			o.onClick = () -> me.aap.fermata.ui.dolphin.Repair.open(a);
 		});
 
+		// Dolphin: Hakkında ve Güncelleme üst seviyede (kolay erişim).
+		set.addButton(o -> {
+			o.icon = R.drawable.about;
+			o.title = R.string.about;
+			o.onClick = () -> NavBarMediator.showAbout(a);
+		});
+		set.addButton(o -> {
+			o.icon = R.drawable.dd_update;
+			o.title = R.string.dd_update;
+			o.csubtitle = "Sürüm " + BuildConfig.VERSION_NAME;
+			o.onClick = () -> openReleases(a);
+		});
+
 		sub1 = set.subSet(o -> o.title = R.string.interface_prefs);
 
 		if (BuildConfig.AUTO && a.isCarActivityNotMirror()) {
@@ -1047,6 +1060,18 @@ public class SettingsFragment extends MainActivityFragment
 			if (ctx instanceof Activity) ((Activity) ctx).finishAffinity();
 			else System.exit(0);
 		});
+	}
+
+	/** Güncelleme: GitHub sürümler sayfasını aç (yeni APK buradan indirilir). */
+	private void openReleases(MainActivityDelegate a) {
+		try {
+			a.getContext().startActivity(new Intent(Intent.ACTION_VIEW,
+					Uri.parse("https://github.com/yalcinuysal3455-arch/Dolphin-Car/releases"))
+					.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+		} catch (Exception err) {
+			Log.e(err);
+			showAlert(a.getContext(), "https://github.com/yalcinuysal3455-arch/Dolphin-Car/releases");
+		}
 	}
 
 	private void openLog(MainActivityDelegate a) {

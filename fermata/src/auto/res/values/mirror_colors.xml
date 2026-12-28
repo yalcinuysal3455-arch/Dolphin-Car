@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- "Ekran Yansıt" girişini "Dolphin Car"dan ayırt etmek için farklı arka plan rengi -->
-    <color name="mirror_cast_bg">#FF00838F</color>
+    <color name="mirror_cast_bg">#FFD32F2F</color>
 </resources>

@@ -307,21 +307,42 @@ public final class AndroidAutoSetup {
 		}
 	}
 
+	/**
+	 * Android Auto'nun AYAR sayfasını açar — telefonda "Ayarlar → Bağlı Cihazlar → Android Auto"
+	 * (Samsung) / "Ayarlar → Bağlı Cihazlar → Bağlantı tercihleri → Android Auto" (Xiaomi) yolunun
+	 * açtığı ekranın ta kendisi. Bu ekran, AA paketindeki {@code DefaultSettingsActivity}'dir ve
+	 * {@code com.android.settings.action.SETTINGS} eylemiyle dışa açıktır (cihazda doğrulandı).
+	 * ESKİ HATA: {@code getLaunchIntentForPackage} modern AA'da başlatıcı olmadığından null dönüyor,
+	 * ardından "Uygulamalar → Android Auto" (uygulama bilgisi) sayfasına düşüyordu — yanlış yer.
+	 */
 	private static void openAaSettings(Context c) {
+		PackageManager pm = c.getPackageManager();
+		// 1) AA ayar sayfası: eyleme göre (sınıf adı değişse de bulunur), AA paketine kısıtlı.
+		if (start(c, pm, new Intent("com.android.settings.action.SETTINGS").setPackage(AA_PKG))) return;
+		// 2) Bilinen ayar/kurulum aktivitelerini doğrudan dene.
+		for (String cls : new String[]{
+				"com.google.android.projection.gearhead.companion.settings.DefaultSettingsActivity",
+				"com.google.android.projection.gearhead.frx.SetupActivity"}) {
+			if (start(c, pm, new Intent().setClassName(AA_PKG, cls))) return;
+		}
+		// 3) AA'nın başlatıcısı (eski cihazlarda olabilir).
+		Intent launch = pm.getLaunchIntentForPackage(AA_PKG);
+		if ((launch != null) && start(c, pm, launch)) return;
+		// 4) Son çare: uygulama bilgisi (eski davranış).
+		start(c, pm, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+				.setData(Uri.parse("package:" + AA_PKG)));
+	}
+
+	/** Çözülebiliyorsa intent'i başlatır; true döndürür. Çözülemezse dokunmaz (bir sonrakine düşülür). */
+	private static boolean start(Context c, PackageManager pm, Intent i) {
 		try {
-			Intent i = c.getPackageManager().getLaunchIntentForPackage(AA_PKG);
-			if (i != null) {
-				i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+			i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+			if (i.resolveActivity(pm) != null) {
 				c.startActivity(i);
-				return;
+				return true;
 			}
 		} catch (Throwable ignore) {}
-		try {
-			Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-			i.setData(Uri.parse("package:" + AA_PKG));
-			i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-			c.startActivity(i);
-		} catch (Throwable ignore) {}
+		return false;
 	}
 
 	/** Uygulamayı gerçekten yeniden başlatır: yeni görevi temiz başlatıp süreci sonlandırır. */

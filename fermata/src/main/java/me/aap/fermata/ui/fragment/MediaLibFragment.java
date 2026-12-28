@@ -597,19 +597,9 @@ public abstract class MediaLibFragment extends MainActivityFragment implements M
 					}
 				}
 
-				if (i instanceof StreamItem) {
-					if (clicked == i) {
-						clicked = null;
-						openEpg((StreamItem) i);
-					} else {
-						clicked = i;
-						App.get().getHandler().postDelayed(() -> {
-							boolean same = clicked == i;
-							clicked = null;
-							if (same) onClick(i);
-						}, 300);
-					}
-				} else if (i instanceof ArchiveItem) {
+				// Çift dokunuş istemeden EPG'ye girip boş (mavi) ekran açıyordu; artık her dokunuş
+				// doğrudan kanalı oynatır (çift dokunuş da tek dokunuş gibi davranır).
+				if (i instanceof ArchiveItem) {
 					clicked = null;
 					if (!((ArchiveItem) i).isExpired()) onClick(i);
 				} else {

@@ -177,6 +177,10 @@ public class UiUtils {
 		ActivityDelegate a = ActivityDelegate.get(ctx);
 		EditText text = a.createEditText(ctx);
 		text.setSingleLine();
+		// Klavye dili için Türkçe ipucu (araç/AA klavyesinin Türkçe gelmesi için).
+		if (android.os.Build.VERSION.SDK_INT >= VERSION_CODES.N) {
+			text.setImeHintLocales(new android.os.LocaleList(new java.util.Locale("tr", "TR")));
+		}
 		text.setText(initText);
 		text.setId(android.R.id.text1);
 		text.setNextFocusUpId(android.R.id.button1);

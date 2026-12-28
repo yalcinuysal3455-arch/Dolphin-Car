@@ -110,6 +110,9 @@ public class MediaItemView extends ConstraintLayout
 		setOnLongClickListener(this);
 		getCheckBox().setOnCheckedChangeListener(this);
 		setBackgroundResource(R.drawable.media_item_bg);
+		// Dolphin: liste öğesi zeminini seçili temadan (DOLPHIN_THEME) doğrudan boya (tema attr'leri
+		// araçta overlay'i almadığından liste navy kalıyordu).
+		me.aap.fermata.ui.dolphin.BrowseTheme.styleMediaItem(this);
 		setFocusable(true);
 	}
 

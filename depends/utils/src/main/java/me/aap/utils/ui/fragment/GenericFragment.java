@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import me.aap.utils.R;
+import me.aap.utils.function.BooleanSupplier;
 import me.aap.utils.function.Consumer;
 import me.aap.utils.ui.view.FloatingButton;
 import me.aap.utils.ui.view.NavBarView;
@@ -24,10 +25,21 @@ public class GenericFragment extends ActivityFragment {
 	private NavBarView.Mediator navBarMediator;
 	private FloatingButton.Mediator floatingButtonMediator;
 	private Consumer<ViewGroup> contentProvider;
+	private BooleanSupplier backHandler;
 
 	@Override
 	public int getFragmentId() {
 		return R.id.generic_fragment;
+	}
+
+	/** İsteğe bağlı geri tuşu davranışı; her içerik sağlayıcıyla sıfırlanır (tek ekrana özel kalsın). */
+	public void setBackHandler(BooleanSupplier backHandler) {
+		this.backHandler = backHandler;
+	}
+
+	@Override
+	public boolean onBackPressed() {
+		return (backHandler != null) && backHandler.getAsBoolean();
 	}
 
 	public CharSequence getTitle() {
@@ -64,6 +76,7 @@ public class GenericFragment extends ActivityFragment {
 
 	public void setContentProvider(Consumer<ViewGroup> contentProvider) {
 		this.contentProvider = contentProvider;
+		this.backHandler = null;
 		ViewGroup v = getView();
 		if (v == null) return;
 		v.removeAllViews();

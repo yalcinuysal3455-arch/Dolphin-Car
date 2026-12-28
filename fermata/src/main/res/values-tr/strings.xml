@@ -94,6 +94,12 @@
     <string name="action_none">Hiçbiri</string>
 
     <string name="play_next_on_completion">Sonraki parçayı oynat</string>
+    <string name="resume_previous_app">Önceki medya uygulamasına devret</string>
+    <string name="resume_previous_app_sub">Sürdürülecek bir şey yokken çalma istendiğinde (ör. video izledikten sonra Android Auto\'nun \"Müziği otomatik başlat\" özelliğiyle), Fermata\'dan önce çalan uygulamayı başlatır. Bildirim erişimi gerekir</string>
+    <string name="resume_previous_app_on_leave">Araçta Fermata\'dan çıkınca devret</string>
+    <string name="resume_previous_app_on_leave_sub">Fermata\'nın araç ekranı, çalacak bir şey kalmadan kapatıldığında (ör. video izledikten sonra), zaten çalmıyorsa Fermata\'nın devraldığı uygulamayı sürdürür. Yukarıdaki \"devret\" gerekir</string>
+    <string name="notification_access">Bildirim erişimi</string>
+    <string name="notification_access_sub">Devretme özelliğinin diğer uygulamaların medya oturumlarını görüp yönetmesini sağlar. Yalnızca ana anahtar gerekir: Fermata bildirim okumaz, bu yüzden tüm bildirim türlerini kapalı bırakın (soluk görünmeliler). Anahtarın kendisi soluksa, Fermata\'nın Uygulama bilgisi (⋮ menü) içinde kısıtlı ayarlara izin verin veya adb ile verin</string>
 
     <string name="rw_ff_click">RW/FF - Tek dokunma</string>
     <string name="rw_ff_long_click">RW/FF - Uzun dokunma</string>

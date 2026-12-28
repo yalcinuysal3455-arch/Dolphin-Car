@@ -39,10 +39,12 @@ public interface MainActivityPrefs
 
 	/** Colors of the home and driving screens */
 	Pref<IntSupplier> DOLPHIN_THEME = Pref.i("DOLPHIN_THEME", 0);
-	/** 0 - the driving screen, 1 - the installed navigation app */
-	Pref<IntSupplier> DOLPHIN_NAVIGATION = Pref.i("DOLPHIN_NAVIGATION", 0);
+	/** Map/navigation app: 0 - the in-app driving screen, 1 - Google Maps, 2 - Yandex Maps, 3 - Waze */
+	Pref<IntSupplier> DOLPHIN_NAVIGATION = Pref.i("DOLPHIN_NAVIGATION", 1);
 	/** Driving screen style: 0 - 3D map, 1 - analog gauge (no map, music waves) */
 	Pref<IntSupplier> DOLPHIN_DRIVE_STYLE = Pref.i("DOLPHIN_DRIVE_STYLE", 0);
+	/** Home background: 0 - animated ocean waves, 1 - minimalist mountain scene (theme-colored) */
+	Pref<IntSupplier> DOLPHIN_HOME_BG = Pref.i("DOLPHIN_HOME_BG", 0);
 	// Araç (Android Auto) güvenli-alan kenar boşlukları: AA sistem çubuğu projeksiyon yüzeyinin
 	// üzerine biniyor ve inset bildirmiyor, bu yüzden kenar boşluklarını kendimiz bırakıyoruz.
 	// CAR_SAFE_AUTO açıkken ekran dpi'sine göre (yatay=alt / dikey-ray=sol+üst) taban değer tahmin

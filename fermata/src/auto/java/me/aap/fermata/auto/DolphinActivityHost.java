@@ -213,6 +213,11 @@ public class DolphinActivityHost extends ContextThemeWrapper
 	}
 
 	@Override
+	public boolean isIndependentDisplay() {
+		return true;
+	}
+
+	@Override
 	public void setRequestedOrientation(int requestedOrientation) {
 		// Sanal ekranın yönü sabit (araç yüzeyine göre); yok sayılır.
 	}

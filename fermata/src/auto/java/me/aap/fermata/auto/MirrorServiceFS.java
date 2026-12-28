@@ -114,35 +114,46 @@ public class MirrorServiceFS extends CarAppService {
 			MirrorServiceFS.sc = null;
 		}
 
+		private boolean independent() {
+			return SPIKE_INDEPENDENT && indep.isRunning();
+		}
+
+		/** Dokunma olayını etkin yola (bağımsız ekran veya yansıtma) yönlendirir. */
+		private boolean sendMotion(long downTime, long eventTime, int action, float x, float y) {
+			if (independent()) return indep.motion(downTime, eventTime, action, x, y);
+			return md().motionEvent(downTime, eventTime, action, x, y);
+		}
+
 		@Override
 		public void onClick(float x, float y) {
-			if (SPIKE_INDEPENDENT && indep.isRunning()) {
-				indep.tap(x, y);
-				return;
-			}
 			if (scrollUp != null) {
 				scrollUp.cancel();
 				scrollUp = null;
+			}
+			if (independent()) {
+				indep.tap(x, y);
+				return;
 			}
 			md().tap(x, y);
 		}
 
 		@Override
 		public void onScroll(float distanceX, float distanceY) {
-			if (SPIKE_INDEPENDENT && indep.isRunning()) return; // deneme: kaydırma sonra
-			var md = md();
+			// AA, kaydırmada yalnızca DELTA verir (başlangıç konumu YOK). Bu yüzden kaydırmayı ekran
+			// ortasından enjekte ederiz; tam-genişlik listeleri (medya/MP3) orada olduğundan çalışır.
+			// Hem bağımsız-ekran hem yansıtma yolu için aynı mantık (indep.motion / md.motionEvent).
 			var time = uptimeMillis();
 			scrollMoveTime = time;
 			if (scrollUp == null) {
 				scrollX = scrollStartX;
 				scrollY = scrollStartY;
-				if (!md.motionEvent(time, time, ACTION_DOWN, scrollX, scrollY)) return;
+				if (!sendMotion(time, time, ACTION_DOWN, scrollX, scrollY)) return;
 				scrollDownTime = time;
 				scheduleScrollUp(500);
 			}
 			scrollX -= distanceX;
 			scrollY -= distanceY;
-			md.motionEvent(scrollDownTime, time, ACTION_MOVE, scrollX, scrollY);
+			sendMotion(scrollDownTime, time, ACTION_MOVE, scrollX, scrollY);
 		}
 
 		private void scheduleScrollUp(long delay) {
@@ -154,14 +165,14 @@ public class MirrorServiceFS extends CarAppService {
 					scheduleScrollUp(end - time);
 				} else {
 					scrollUp = null;
-					md().motionEvent(scrollDownTime, time, ACTION_UP, scrollX, scrollY);
+					sendMotion(scrollDownTime, time, ACTION_UP, scrollX, scrollY);
 				}
 			}, delay);
 		}
 
 		@Override
 		public void onScale(float focusX, float focusY, float scaleFactor) {
-			if (SPIKE_INDEPENDENT && indep.isRunning()) return; // deneme: ölçekleme sonra
+			if (independent()) return; // bağımsız ekranda ölçekleme (pinch) desteklenmiyor
 			scrollStartX = focusX;
 			scrollStartY = focusY;
 			md().scale(focusX, focusY, scaleFactor > 1f);
@@ -182,9 +193,13 @@ public class MirrorServiceFS extends CarAppService {
 						if (SPIKE_INDEPENDENT && indep.isRunning()) indep.goBack();
 						else MirrorActivity.onBackButtonClick();
 					}).build();
+			// NavigationTemplate en az bir ActionStrip ister (kaynak: build() aksi halde
+			// IllegalStateException atar). Bu yüzden Home/Geri tamamen kaldırılamaz; AA bunları
+			// yüzeyin sağ üstüne bindirir. Üstteki içerik, MainActivityDelegate'teki bağımsız-ekran
+			// üst boşluğu ile şeridin altına alınır. Gereksiz "Pan" (harita kaydırma) düğmesi
+			// kaldırıldı — bizim yüzeyde anlamı yok ve fazladan buton gösteriyordu.
 			return new NavigationTemplate.Builder().setActionStrip(
-							new ActionStrip.Builder().addAction(homeButton).addAction(backButton).build())
-					.setMapActionStrip(new ActionStrip.Builder().addAction(Action.PAN).build()).build();
+					new ActionStrip.Builder().addAction(homeButton).addAction(backButton).build()).build();
 		}
 
 		private MirrorDisplay md() {

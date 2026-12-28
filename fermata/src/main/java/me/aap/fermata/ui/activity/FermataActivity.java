@@ -15,6 +15,17 @@ public interface FermataActivity extends AppActivity {
 
 	boolean isCarActivity();
 
+	/**
+	 * Dolphin: true ise arayüz, araca bağlı KENDİ sanal ekranında (DolphinActivityHost +
+	 * Presentation) birebir çalışır. Bu modda AA'nın sistem çubuğu içeriğin üzerine BİNMEZ
+	 * (Home/Geri, şablonun ActionStrip'i olarak ayrı çizilir), dolayısıyla eski CarActivity için
+	 * gereken dpi-tabanlı "araç güvenli alanı" boşluğu burada UYGULANMAMALIDIR (yoksa altta/yanlarda
+	 * boş siyah alan oluşur).
+	 */
+	default boolean isIndependentDisplay() {
+		return false;
+	}
+
 	void setRequestedOrientation(int requestedOrientation);
 
 	@Nullable

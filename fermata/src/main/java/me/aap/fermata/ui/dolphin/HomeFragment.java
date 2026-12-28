@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
@@ -198,7 +199,10 @@ public class HomeFragment extends ImmersiveFragment implements DriveTracker.List
 
 	@Override
 	protected void build(FrameLayout root, int w, int h) {
-		ocean = new OceanDrawable();
+		int bg = getActivityDelegate().getPrefs().getIntPref(MainActivityPrefs.DOLPHIN_HOME_BG);
+		// bg 0 = Dalgalar (OceanDrawable). bg 1..4 = ScenicDrawable stilleri: 1→Dağlar(0), 2→Gün Batımı(1),
+		// 3→Şehir(2), 4→Araba(3). Yani ScenicDrawable(bg-1).
+		ocean = (bg >= 1 && bg <= 4) ? new ScenicDrawable(bg - 1) : new OceanDrawable();
 		root.setBackground(ocean);
 		ocean.start();
 		if (w >= h * 1.25f) buildWide(root, w, h);
@@ -229,9 +233,13 @@ public class HomeFragment extends ImmersiveFragment implements DriveTracker.List
 		LinearLayout dock = row();
 		dock.setGravity(Gravity.CENTER);
 		List<View> apps = apps();
-		for (View v : apps) dock.addView(v, new LinearLayout.LayoutParams(k.px(92), k.px(100)));
+		for (View v : apps) {
+			LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(k.px(164), k.px(68));
+			clp.setMargins(k.px(5), k.px(5), k.px(5), k.px(5));
+			dock.addView(v, clp);
+		}
 		sv.addView(dock, new FrameLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT));
-		main.addView(sv, new LinearLayout.LayoutParams(MATCH_PARENT, k.px(104)));
+		main.addView(sv, new LinearLayout.LayoutParams(MATCH_PARENT, k.px(92)));
 		root.addView(main, new FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT));
 	}
 
@@ -251,14 +259,19 @@ public class HomeFragment extends ImmersiveFragment implements DriveTracker.List
 		lp.setMargins(0, k.px(18), 0, k.px(14));
 		main.addView(roadPanel(6), lp);
 
-		LinearLayout line = null;
-		List<View> apps = apps();
-		int n = (apps.size() + 3) / 4 * 4;
-		for (int i = 0; i < n; i++) {
-			if (i % 4 == 0) main.addView(line = row(), new LinearLayout.LayoutParams(MATCH_PARENT, k.px(98)));
-			View v = (i < apps.size()) ? apps.get(i) : new View(k.ctx);
-			line.addView(v, new LinearLayout.LayoutParams(0, MATCH_PARENT, 1));
+		// Tek satır, altta yan yana (yatay kaydırmalı) dock — iki tonlu büyük kartlar.
+		HorizontalScrollView dockSv = new HorizontalScrollView(k.ctx);
+		dockSv.setHorizontalScrollBarEnabled(false);
+		LinearLayout dock = row();
+		for (View v : apps()) {
+			LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(k.px(164), k.px(68));
+			clp.setMargins(k.px(5), k.px(5), k.px(5), k.px(5));
+			dock.addView(v, clp);
 		}
+		dockSv.addView(dock, new FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
+		LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT);
+		dlp.setMargins(0, k.px(4), 0, 0);
+		main.addView(dockSv, dlp);
 
 		ScrollView sv = new ScrollView(k.ctx);
 		sv.setVerticalScrollBarEnabled(false);
@@ -297,6 +310,10 @@ public class HomeFragment extends ImmersiveFragment implements DriveTracker.List
 		bar.addView(ask, new LinearLayout.LayoutParams(WRAP_CONTENT, k.px(42)));
 		ImageView th = k.button(R.drawable.dd_theme, Kit.CYAN, Kit.GLASS, 21, 10,
 				getString(R.string.dd_theme), v -> selectTheme());
+		th.setOnLongClickListener(v -> {
+			selectBackground();
+			return true;
+		});
 		lp = new LinearLayout.LayoutParams(k.px(42), k.px(42));
 		lp.setMargins(k.px(10), 0, 0, 0);
 		bar.addView(th, lp);
@@ -317,6 +334,24 @@ public class HomeFragment extends ImmersiveFragment implements DriveTracker.List
 				int t = i;
 				b.addItem(UiUtils.getArrayItemId(i), names[i]).setChecked(i == Kit.theme).setHandler(m -> {
 					a.getPrefs().applyIntPref(MainActivityPrefs.DOLPHIN_THEME, t);
+					rebuild();
+					return true;
+				});
+			}
+		});
+	}
+
+	/** Ana ekran arka planı: Dalga (hareketli okyanus) veya Dağlar (temaya uyumlu manzara). */
+	private void selectBackground() {
+		MainActivityDelegate a = getActivityDelegate();
+		String[] names = getResources().getStringArray(R.array.dd_backgrounds);
+		int cur = a.getPrefs().getIntPref(MainActivityPrefs.DOLPHIN_HOME_BG);
+		a.getContextMenu().show(b -> {
+			b.setTitle(getString(R.string.dd_background));
+			for (int i = 0; i < names.length; i++) {
+				int t = i;
+				b.addItem(UiUtils.getArrayItemId(i), names[i]).setChecked(i == cur).setHandler(m -> {
+					a.getPrefs().applyIntPref(MainActivityPrefs.DOLPHIN_HOME_BG, t);
 					rebuild();
 					return true;
 				});
@@ -397,8 +432,9 @@ public class HomeFragment extends ImmersiveFragment implements DriveTracker.List
 		head.addView(k.icon(R.drawable.dd_speed, Kit.CYAN, 2), new LinearLayout.LayoutParams(k.px(28), k.px(28)));
 		p.addView(head, new LinearLayout.LayoutParams(MATCH_PARENT, k.px(50)));
 
-		View home = place(R.drawable.dd_home, R.string.dd_to_home, v -> Destinations.goSaved(a, true));
-		View work = place(R.drawable.dd_work, R.string.dd_to_work, v -> Destinations.goSaved(a, false));
+		// Üstte 3 BÜYÜK buton (Ev / İş / Arabam nerede), altta 4 KÜÇÜK buton (benzin/park/şarj/kafe).
+		View home = place(R.drawable.dd_home, R.string.dd_to_home, v -> Destinations.goSaved(a, true), 34);
+		View work = place(R.drawable.dd_work, R.string.dd_to_work, v -> Destinations.goSaved(a, false), 34);
 		home.setOnLongClickListener(v -> {
 			Destinations.menu(a, true);
 			return true;
@@ -407,8 +443,9 @@ public class HomeFragment extends ImmersiveFragment implements DriveTracker.List
 			Destinations.menu(a, false);
 			return true;
 		});
-		View car = place(R.drawable.dd_target, R.string.dd_where_car, v -> Destinations.goToCar(a));
-		View[] places = {home, work, car,
+		View car = place(R.drawable.dd_target, R.string.dd_where_car, v -> Destinations.goToCar(a), 34);
+		View[] big = {home, work, car};
+		View[] small = {
 				nearest(a, R.drawable.dd_fuel, R.string.dd_fuel, R.string.dd_q_fuel),
 				nearest(a, R.drawable.dd_park, R.string.dd_park, R.string.dd_q_park),
 				nearest(a, R.drawable.dd_bolt, R.string.dd_charge, R.string.dd_q_charge),
@@ -431,30 +468,41 @@ public class HomeFragment extends ImmersiveFragment implements DriveTracker.List
 		p.addView(line, lp);
 		onRouteChanged();
 
-		for (int i = 0; i < places.length; i++) {
-			if (i % columns == 0) p.addView(line = row(), new LinearLayout.LayoutParams(MATCH_PARENT, k.px(58)));
-			lp = new LinearLayout.LayoutParams(0, MATCH_PARENT, 1);
-			lp.setMargins(k.px(3), k.px(3), k.px(3), k.px(3));
-			line.addView(places[i], lp);
+		// Büyük satır (3 buton, daha yüksek).
+		LinearLayout bigRow = row();
+		for (View v : big) {
+			LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, MATCH_PARENT, 1);
+			blp.setMargins(k.px(3), k.px(3), k.px(3), k.px(3));
+			bigRow.addView(v, blp);
 		}
+		p.addView(bigRow, new LinearLayout.LayoutParams(MATCH_PARENT, k.px(64)));
+		// Küçük satır (4 buton, daha kısa).
+		LinearLayout smallRow = row();
+		for (View v : small) {
+			LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, MATCH_PARENT, 1);
+			slp.setMargins(k.px(3), k.px(3), k.px(3), k.px(3));
+			smallRow.addView(v, slp);
+		}
+		p.addView(smallRow, new LinearLayout.LayoutParams(MATCH_PARENT, k.px(46)));
 
 		return p;
 	}
 
 	private View nearest(MainActivityDelegate a, @DrawableRes int icon, @StringRes int name,
 											 @StringRes int query) {
-		return place(icon, name, v -> Destinations.nearest(a, a.getString(query)));
+		return place(icon, name, v -> Destinations.nearest(a, a.getString(query)), 22);
 	}
 
 	private View place(@DrawableRes int icon, @StringRes int name, View.OnClickListener click) {
+		return place(icon, name, click, 26);
+	}
+
+	private View place(@DrawableRes int icon, @StringRes int name, View.OnClickListener click, float iconPx) {
 		LinearLayout c = column();
 		c.setGravity(Gravity.CENTER);
+		c.setContentDescription(getString(name));
 		k.clickable(c, Kit.TILE, 16, click);
-		c.addView(k.icon(icon, Kit.TEXT, 0), new LinearLayout.LayoutParams(k.px(22), k.px(22)));
-		TextView t = k.text(11.5f, Kit.DIM, false);
-		t.setText(name);
-		t.setPadding(0, k.px(4), 0, 0);
-		c.addView(t, new LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT));
+		c.addView(k.icon(icon, Kit.TEXT, 0), new LinearLayout.LayoutParams(k.px(iconPx), k.px(iconPx)));
 		return c;
 	}
 
@@ -462,45 +510,89 @@ public class HomeFragment extends ImmersiveFragment implements DriveTracker.List
 		MainActivityDelegate a = getActivityDelegate();
 		AddonManager m = AddonManager.get();
 		List<View> l = new ArrayList<>();
-		l.add(app(R.drawable.dd_route, R.string.dd_drive, R.id.drive_fragment));
+		// Sıra (kullanıcı isteği): Sürüş, Medya, TV, Radyo, Youtube, YT Müzik, Web, Favoriler.
+		// "Harita" kartı kaldırıldı (kullanıcı isteği): araçta dış harita açılışı güvenilmez ve
+		// navigasyona Sürüş kartı + "Nereye gidelim?" ile zaten ulaşılıyor.
+		// Aksan renkleri temadan türetilir (bkz. accent): tema değişince kartların çift tonu da kayar.
+		l.add(app(R.drawable.dd_route, accent(0xFF2ED0E6), R.string.dd_cat_nav, R.string.dd_drive,
+				R.id.drive_fragment));
+		l.add(app(me.aap.utils.R.drawable.folder, accent(0xFFB06BE0), R.string.dd_cat_media,
+				R.string.dd_media, R.id.folders_fragment));
+		if (m.hasAddon(R.id.tv_fragment))
+			l.add(app(R.drawable.tv, accent(0xFFE0A23A), R.string.dd_cat_live, R.string.addon_name_tv,
+					R.id.tv_fragment));
+		l.add(app(R.drawable.dd_radio, accent(0xFFE0536A), R.string.dd_cat_radio, R.string.dd_radio,
+				R.id.radio_fragment));
 		if (m.hasAddon(R.id.youtube_fragment)) {
-			l.add(app(R.drawable.youtube, R.string.addon_name_youtube,
-					v -> a.showFragment(R.id.youtube_fragment, YOUTUBE_URL)));
-			l.add(app(R.drawable.dd_music, R.string.dd_yt_music,
+			l.add(app(R.drawable.youtube, accent(0xFFF0595A), R.string.dd_cat_video,
+					R.string.addon_name_youtube, v -> a.showFragment(R.id.youtube_fragment, YOUTUBE_URL)));
+			l.add(app(R.drawable.dd_music, accent(0xFFE060B0), R.string.dd_cat_music, R.string.dd_yt_music,
 					v -> a.showFragment(R.id.youtube_fragment, YT_MUSIC_URL)));
 		}
-		if (m.hasAddon(R.id.tv_fragment)) l.add(app(R.drawable.tv, R.string.addon_name_tv, R.id.tv_fragment));
-		l.add(app(me.aap.utils.R.drawable.folder, R.string.dd_media, R.id.folders_fragment));
-		l.add(app(R.drawable.favorite_filled, R.string.favorites, R.id.favorites_fragment));
-		l.add(app(R.drawable.playlist, R.string.playlists, R.id.playlists_fragment));
 		if (m.hasAddon(R.id.web_browser_fragment)) {
-			l.add(app(R.drawable.web, R.string.addon_name_web_browser, R.id.web_browser_fragment));
+			l.add(app(R.drawable.web, accent(0xFF2FC0B8), R.string.dd_cat_web, R.string.dd_web,
+					R.id.web_browser_fragment));
 		}
+		l.add(app(R.drawable.favorite_filled, accent(0xFFF0727A), R.string.dd_cat_fav,
+				R.string.favorites, R.id.favorites_fragment));
+		// Listeler (playlists) kaldırıldı — gereksiz.
 		return l;
 	}
 
-	private View app(@DrawableRes int icon, @StringRes int name, int fragment) {
-		return app(icon, name, v -> getActivityDelegate().showFragment(fragment));
+	/** Kart aksan rengini seçili temanın vurgu rengiyle (Kit.CYAN) harmanlar → temaya uyumlu çift ton. */
+	private static int accent(int hue) {
+		return androidx.core.graphics.ColorUtils.blendARGB(hue, Kit.CYAN, 0.40f);
 	}
 
-	private View app(@DrawableRes int icon, @StringRes int name, View.OnClickListener click) {
-		LinearLayout c = column();
-		c.setGravity(Gravity.CENTER);
-		k.clickable(c, 0, 24, click);
-		ImageView i = k.icon(icon, Kit.CYAN, 14);
-		i.setBackground(k.glass(30));
-		c.addView(i, new LinearLayout.LayoutParams(k.px(58), k.px(58)));
-		TextView t = k.text(13, Kit.TEXT, false);
+	private View app(@DrawableRes int icon, int accent, @StringRes int category, @StringRes int name,
+									 int fragment) {
+		return app(icon, accent, category, name, v -> getActivityDelegate().showFragment(fragment));
+	}
+
+	/** Dock kartı (iki tonlu, büyük): solda aksan renginde ikon bloğu, sağda kategori + kalın isim. */
+	private View app(@DrawableRes int icon, int accent, @StringRes int category, @StringRes int name,
+									 View.OnClickListener click) {
+		LinearLayout c = row();
+		c.setGravity(Gravity.CENTER_VERTICAL);
+		c.setContentDescription(getString(name));
+		k.clickable(c, Kit.GLASS, 14, click);
+		c.setPadding(k.px(7), k.px(6), k.px(12), k.px(6));
+		// Sol aksan ikon bloğu — kartı iki tonlu yapar (aksan kutu + cam gövde).
+		FrameLayout iconBox = new FrameLayout(requireContext());
+		GradientDrawable ib = new GradientDrawable();
+		ib.setColor(Kit.alpha(accent, 0x33));
+		ib.setCornerRadius(k.px(12));
+		iconBox.setBackground(ib);
+		iconBox.addView(k.icon(icon, accent, 0),
+				new FrameLayout.LayoutParams(k.px(30), k.px(30), Gravity.CENTER));
+		c.addView(iconBox, new LinearLayout.LayoutParams(k.px(50), k.px(50)));
+		LinearLayout col = column();
+		TextView cat = k.text(9.5f, Kit.DIM, true);
+		cat.setText(category);
+		cat.setAllCaps(true);
+		cat.setLetterSpacing(0.08f);
+		TextView t = k.text(16, Kit.TEXT, true);
 		t.setText(name);
-		t.setGravity(Gravity.CENTER);
-		t.setPadding(0, k.px(6), 0, 0);
-		c.addView(t, new LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT));
+		col.addView(cat);
+		col.addView(t);
+		LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, WRAP_CONTENT, 1);
+		clp.setMargins(k.px(10), 0, 0, 0);
+		c.addView(col, clp);
 		return c;
 	}
 
+	/** Ön izleme diskine tıklanınca çalan içeriğin kendi ekranına döner (radyo/TV/video/müzik). */
 	private void openPlayer() {
 		MainActivityDelegate a = getActivityDelegate();
-		if ((now == null) || (now.item == null)) a.showFragment(R.id.folders_fragment);
+		PlayableItem i = (now == null) ? null : now.item;
+		if (i == null) {
+			a.showFragment(R.id.folders_fragment);
+			return;
+		}
+		String id = i.getId();
+		if (id.startsWith("dolphinradio")) a.showFragment(R.id.radio_fragment);
+		else if (id.startsWith("tvm3u")) a.showFragment(R.id.tv_fragment);
+		else if (i.isVideo()) a.showFragment(R.id.folders_fragment);
 		else a.showFragment(R.id.player_fragment);
 	}
 

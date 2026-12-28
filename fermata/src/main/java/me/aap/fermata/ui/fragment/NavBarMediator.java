@@ -237,19 +237,34 @@ public class NavBarMediator extends PrefNavBarMediator
 
 	public void showMenu(MainActivityDelegate a) {
 		OverlayMenu menu = a.findViewById(R.id.nav_menu_view);
+		// Dolphin: menü sadeleştirildi. Ayarlar/Hakkında ana ekrandan (Ayarlar içinden) erişilir;
+		// Geçerli parça, Bağış ve Çıkış kaldırıldı. Yalnızca ekrana özel öğeler (ör. Klasör ekle) kalır.
 		menu.show(b -> {
 			b.setSelectionHandler(this);
-
-			if (a.hasCurrent())
-				b.addItem(R.id.nav_got_to_current, R.drawable.go_to_current, R.string.got_to_current);
-
 			ActivityFragment f = a.getActiveFragment();
 			if (f instanceof MainActivityFragment) ((MainActivityFragment) f).contributeToNavBarMenu(b);
+		});
+	}
 
-			b.addItem(R.id.nav_about, R.drawable.about, R.string.about);
-			b.addItem(R.id.settings_fragment, R.drawable.settings, R.string.settings);
-			if (BuildConfig.AUTO) b.addItem(R.id.nav_donate, R.drawable.coffee, R.string.donate);
-			b.addItem(R.id.nav_exit, R.drawable.exit, a.isCarActivityNotMirror() ? R.string.restart : R.string.exit);
+	/** "Hakkında" ekranı — hem menüden hem Ayarlar'dan açılabilir. */
+	public static void showAbout(MainActivityDelegate a) {
+		if (!(a.showFragment(me.aap.utils.R.id.generic_fragment) instanceof GenericFragment f)) return;
+		f.setTitle(a.getContext().getString(R.string.about));
+		f.setContentProvider(g -> {
+			Context ctx = g.getContext();
+			ScalableTextView v = new ScalableTextView(ctx);
+			String url = "https://github.com/yalcinuysal3455-arch/Dolphin-Car";
+			String html = ctx.getString(R.string.about_html, VERSION_NAME, VERSION_CODE, url);
+			int pad = UiUtils.toIntPx(ctx, 10);
+			v.setPadding(pad, pad, pad, pad);
+			v.setText(HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY));
+			v.setOnClickListener(t -> openUrl(t.getContext(), url));
+			g.addView(v);
+		});
+		// Geri tuşu Ana ekran yerine Ayarlar'a dönsün (Hakkında, Ayarlar'dan açılıyor).
+		f.setBackHandler(() -> {
+			a.showFragment(R.id.settings_fragment);
+			return true;
 		});
 	}
 
@@ -260,21 +275,7 @@ public class NavBarMediator extends PrefNavBarMediator
 			MainActivityDelegate.get(item.getContext()).goToCurrent();
 			return true;
 		} else if (itemId == R.id.nav_about) {
-			MainActivityDelegate a = MainActivityDelegate.get(item.getContext());
-			if (!(a.showFragment(me.aap.utils.R.id.generic_fragment) instanceof GenericFragment f))
-				return false;
-			f.setTitle(item.getContext().getString(R.string.about));
-			f.setContentProvider(g -> {
-				Context ctx = g.getContext();
-				ScalableTextView v = new ScalableTextView(ctx);
-				String url = "https://github.com/yalcinuysal3455-arch/Dolphin-Car";
-				String html = ctx.getString(R.string.about_html, VERSION_NAME, VERSION_CODE, url);
-				int pad = UiUtils.toIntPx(ctx, 10);
-				v.setPadding(pad, pad, pad, pad);
-				v.setText(HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY));
-				v.setOnClickListener(t -> openUrl(t.getContext(), url));
-				g.addView(v);
-			});
+			showAbout(MainActivityDelegate.get(item.getContext()));
 			return true;
 		} else if (itemId == R.id.settings_fragment) {
 			MainActivityDelegate.get(item.getContext()).showFragment(R.id.settings_fragment);

@@ -35,6 +35,14 @@ public final class Kit {
 			{0xFF04120C, 0xFF0A2A1C, 0xFF10B981, 0xFF6EE7B7, -40, 95},
 			{0xFF130708, 0xFF2B1014, 0xFFF43F5E, 0xFFFBBF24, 150, 80},
 			{0xFF060C12, 0xFF0E2233, 0xFF22D3EE, 0xFFBAE6FD, 10, 70},
+			// Dolphin: ek temalar (isim sırası dd_themes dizisiyle BİREBİR aynı olmalı)
+			{0xFF04121A, 0xFF0A2733, 0xFFFF6F61, 0xFF2DD4BF, -10, 85},  // Mercan
+			{0xFF140F05, 0xFF2E2410, 0xFFFFC857, 0xFFFF9E40, 95, 90},   // Altın
+			{0xFF0A0612, 0xFF1A0B2E, 0xFFFF3DDE, 0xFF22D3EE, 30, 100},  // Neon
+			{0xFF06100A, 0xFF11271A, 0xFF4ADE80, 0xFFFACC15, -60, 80},  // Orman
+			{0xFF02060F, 0xFF0A1428, 0xFF60A5FA, 0xFF818CF8, 5, 60},    // Gece Mavisi
+			{0xFF12040A, 0xFF2A0C1A, 0xFFE11D48, 0xFFFB7185, 160, 75},  // Şarap
+			{0xFF03120F, 0xFF07322B, 0xFF2DD4BF, 0xFF67E8F9, -30, 85},  // Turkuaz
 	};
 	static final int CORAL = 0xFFFF7A6B;
 	static final int TEXT = 0xFFF2F6FF;
@@ -125,6 +133,27 @@ public final class Kit {
 		ImageView i = icon(res, color, padding);
 		i.setContentDescription(description);
 		clickable(i, fill, radius, click);
+		return i;
+	}
+
+	/**
+	 * Belirgin çerçeveli buton (oynatıcı kontrolleri için): oval köşeli dikdörtgen kutu, daha
+	 * parlak/kalın kenarlık ve ortada taşmayan ikon. Normal button()'dan tek farkı kenarlık rengi
+	 * (edge) ve kalınlığının (border) açıkça verilebilmesi — çerçeve net görünür.
+	 */
+	ImageView frameButton(@DrawableRes int res, int color, int fill, float radius, float padding,
+												int edge, float border, CharSequence description,
+												View.OnClickListener click) {
+		ImageView i = icon(res, color, padding);
+		i.setContentDescription(description);
+		StateListDrawable s = new StateListDrawable();
+		s.addState(new int[]{android.R.attr.state_focused},
+				shape(ColorUtils.blendARGB(fill | 0xFF000000, CYAN, 0.35f), radius, TEXT, 2));
+		s.addState(new int[0], shape(fill, radius, edge, border));
+		i.setBackground(new RippleDrawable(ColorStateList.valueOf(alpha(CYAN, 0x55)), s,
+				shape(-1, radius, 0, 0)));
+		i.setFocusable(true);
+		i.setOnClickListener(click);
 		return i;
 	}
 

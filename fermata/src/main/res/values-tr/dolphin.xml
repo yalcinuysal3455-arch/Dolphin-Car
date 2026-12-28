@@ -4,6 +4,7 @@
     <string name="dd_drive">Sürüş</string>
     <string name="dd_drive_active">Yolculuk bilgisi kaydediliyor</string>
     <string name="dd_media">Medya</string>
+    <string name="dd_media_folder">Medya Klasörü</string>
     <string name="dd_yt_music">YT Müzik</string>
     <string name="dd_playing">ŞİMDİ ÇALIYOR</string>
     <string name="dd_last">SON ÇALAN</string>
@@ -89,7 +90,31 @@
         <item>Zümrüt</item>
         <item>Gül</item>
         <item>Buz</item>
+        <item>Mercan</item>
+        <item>Altın</item>
+        <item>Neon</item>
+        <item>Orman</item>
+        <item>Gece Mavisi</item>
+        <item>Şarap</item>
+        <item>Turkuaz</item>
     </string-array>
+    <string name="dd_background">Arka plan</string>
+    <string-array name="dd_backgrounds">
+        <item>Dalgalar</item>
+        <item>Dağlar</item>
+        <item>Gün Batımı</item>
+        <item>Şehir</item>
+        <item>Araba</item>
+    </string-array>
+    <string name="dd_cat_nav">Navigasyon</string>
+    <string name="dd_cat_map">Harita</string>
+    <string name="dd_cat_music">Müzik</string>
+    <string name="dd_cat_media">Video-Müzik</string>
+    <string name="dd_cat_live">Canlı</string>
+    <string name="dd_cat_radio">Radyo</string>
+    <string name="dd_cat_video">Video</string>
+    <string name="dd_cat_web">İnternet</string>
+    <string name="dd_cat_fav">Kısayol</string>
     <string name="dd_nav_where">Nereye gidelim?</string>
     <string name="dd_nav_searching">Rota aranıyor…</string>
     <string name="dd_nav_route">Rota</string>
@@ -160,7 +185,17 @@
     <string-array name="dd_nav_apps">
         <item>Dolphin haritası</item>
         <item>Google Haritalar</item>
+        <item>Yandex Haritalar</item>
+        <item>Waze</item>
     </string-array>
+    <string name="dd_map">Harita</string>
+    <string name="dd_update">Güncelleme</string>
+    <string name="dd_web">Web</string>
+    <string name="dd_radio">Radyo</string>
+    <string name="dd_radio_search">Radyo ara</string>
+    <string name="dd_radio_all">Tümü</string>
+    <string name="dd_radio_live">CANLI</string>
+    <string name="dd_radio_empty">Henüz favori istasyon yok. Eklemek için yıldıza dokun.</string>
     <string name="dd_my_folders">Klasörlerim</string>
     <string name="dd_done">Bitti</string>
     <string name="dd_add_folder">Klasör ekle</string>

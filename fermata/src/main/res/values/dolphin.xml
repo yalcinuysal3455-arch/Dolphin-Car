@@ -3,10 +3,12 @@
     <item name="home_fragment" type="id" />
     <item name="drive_fragment" type="id" />
     <item name="player_fragment" type="id" />
+    <item name="radio_fragment" type="id" />
     <string name="dd_home">Home screen</string>
     <string name="dd_drive">Drive</string>
     <string name="dd_drive_active">Trip info is being recorded</string>
     <string name="dd_media">Media</string>
+    <string name="dd_media_folder">Media folder</string>
     <string name="dd_yt_music">YT Music</string>
     <string name="dd_playing">NOW PLAYING</string>
     <string name="dd_last">LAST PLAYED</string>
@@ -92,7 +94,31 @@
         <item>Emerald</item>
         <item>Rose</item>
         <item>Ice</item>
+        <item>Coral</item>
+        <item>Gold</item>
+        <item>Neon</item>
+        <item>Forest</item>
+        <item>Midnight</item>
+        <item>Wine</item>
+        <item>Turquoise</item>
     </string-array>
+    <string name="dd_background">Background</string>
+    <string-array name="dd_backgrounds">
+        <item>Waves</item>
+        <item>Mountains</item>
+        <item>Sunset</item>
+        <item>City</item>
+        <item>Car</item>
+    </string-array>
+    <string name="dd_cat_nav">Navigation</string>
+    <string name="dd_cat_map">Map</string>
+    <string name="dd_cat_music">Music</string>
+    <string name="dd_cat_media">Video-Music</string>
+    <string name="dd_cat_live">Live</string>
+    <string name="dd_cat_radio">Radio</string>
+    <string name="dd_cat_video">Video</string>
+    <string name="dd_cat_web">Web</string>
+    <string name="dd_cat_fav">Shortcut</string>
     <string name="dd_nav_where">Where to?</string>
     <string name="dd_nav_searching">Looking for a route…</string>
     <string name="dd_nav_route">Route</string>
@@ -163,7 +189,17 @@
     <string-array name="dd_nav_apps">
         <item>Dolphin map</item>
         <item>Google Maps</item>
+        <item>Yandex Maps</item>
+        <item>Waze</item>
     </string-array>
+    <string name="dd_map">Map</string>
+    <string name="dd_update">Update</string>
+    <string name="dd_web">Web</string>
+    <string name="dd_radio">Radio</string>
+    <string name="dd_radio_search">Search radio</string>
+    <string name="dd_radio_all">All</string>
+    <string name="dd_radio_live">LIVE</string>
+    <string name="dd_radio_empty">No favorite stations yet. Tap the star to add.</string>
     <string name="dd_my_folders">My folders</string>
     <string name="dd_done">Done</string>
     <string name="dd_add_folder">Add folder</string>

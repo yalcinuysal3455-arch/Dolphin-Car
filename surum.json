@@ -1,0 +1,21 @@
+{
+  "name": "Dolphin Car Player",
+  "package": "me.aap.fermata.auto.dolphin",
+  "versionName": "1.0.1",
+  "versionCode": 101,
+  "releaseDate": "2026-12-28",
+  "abi": "arm64-v8a",
+  "tag": "v1.0.1",
+  "apkUrl": "https://github.com/yalcinuysal3455-arch/Dolphin-Car/releases/download/v1.0.1/Dolphin-Car-v1.0.1-arm64.apk",
+  "releaseUrl": "https://github.com/yalcinuysal3455-arch/Dolphin-Car/releases/latest",
+  "changelog": [
+    "İlk genel sürüm (Fermata 2.0.3 tabanlı).",
+    "Dolphin özel ana ekranı: çalan parça, sürüş paneli ve uygulama kartları.",
+    "Temalar ve arka planlar: Dalgalar, Dağlar, Gün Batımı, Şehir, Araba.",
+    "İbreli sürüş kadranı ve hız göstergesi.",
+    "'Dolphin'e sor' sesli asistanı.",
+    "Navigasyon kısayolları: Ev, İş, Arabam nerede, yakındaki yakıt/park/şarj/kafe.",
+    "Gömülü 'Dolphin TV' listesi: TRT ailesi + ücretsiz yerel ve ulusal kanallar.",
+    "Türkçe arayüz ve eklenti ayarları."
+  ]
+}

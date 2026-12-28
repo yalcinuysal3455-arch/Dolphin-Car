@@ -68,10 +68,16 @@ public abstract class ImmersiveFragment extends MainActivityFragment {
 
 	private void checkActive() {
 		View v = getView();
-		if ((v instanceof Root r) && isResumed() && !isHidden() && (builtTheme != -1) &&
-				(builtTheme != getTheme())) {
-			r.rebuild();
-			return;
+		if ((v instanceof Root r) && isResumed() && !isHidden()) {
+			// Tema değiştiyse ya da içerik boş kaldıysa (ör. radyo akışı/uzun süre sonra gezinmede
+			// boş ekran) yeniden çiz: kendini onarma.
+			boolean themeChanged = (builtTheme != -1) && (builtTheme != getTheme());
+			boolean empty = (r.getChildCount() == 0) && r.isAttachedToWindow() && (r.getWidth() > 0) &&
+					(r.getHeight() > 0);
+			if (themeChanged || empty) {
+				r.rebuild();
+				return;
+			}
 		}
 		setActive((v != null) && (((ViewGroup) v).getChildCount() > 0) && isResumed() && !isHidden());
 	}
@@ -106,7 +112,18 @@ public abstract class ImmersiveFragment extends MainActivityFragment {
 			super.onSizeChanged(w, h, oldw, oldh);
 			if ((w <= 0) || (h <= 0)) return;
 			post(() -> {
-				if ((getWidth() != builtW) || (getHeight() != builtH)) rebuild();
+				if ((getWidth() != builtW) || (getHeight() != builtH) || (getChildCount() == 0)) rebuild();
+			});
+		}
+
+		@Override
+		protected void onAttachedToWindow() {
+			super.onAttachedToWindow();
+			// Yeniden eklenirken boyut değişmediği için onSizeChanged tetiklenmeyebilir; içerik boşsa
+			// burada yeniden çiz (boş ekran koruması).
+			post(() -> {
+				if (isAttachedToWindow() && (getChildCount() == 0) && (getWidth() > 0) && (getHeight() > 0))
+					rebuild();
 			});
 		}
 

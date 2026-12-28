@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <item name="tool_home" type="id" />
     <item name="tool_view" type="id" />
     <item name="tool_view_title" type="id" />
     <item name="tool_view_subtitle" type="id" />

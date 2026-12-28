@@ -110,6 +110,8 @@ public class ControlPanelView extends ConstraintLayout
 		g.setOnClickListener(this::showHideBars);
 		g = findViewById(R.id.control_menu_button);
 		g.setOnClickListener(this::showMenu);
+		// Dolphin: yuvarlak 3-çizgi menü tuşu alt bardaki "Menü" ile tekrar ediyordu; kaldırıldı.
+		g.setVisibility(GONE);
 		setShowHideBarsIcon(a);
 		initPlayButton();
 		// Dolphin: alt bardaki parçaya dokununca tam ekran oynatıcıyı aç (orta alan boş kalmasın).
